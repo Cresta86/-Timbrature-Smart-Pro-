@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timbrature Smart Pro</title>
+<meta name="description" content="Gestione personale delle presenze: timbrature e flessibilità, permessi, assenze, trasferte, straordinari e smart working. Modello Smart o Completo.">
+<meta name="theme-color" content="#0a0d12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%231d4ed8'/%3E%3Crect x='14' y='18' width='36' height='30' rx='6' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M14 29h36M23 12v10M41 12v10' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* Design: pulito e moderno. Fondo neutro, schede bianche, un solo accento indaco. Tutto il resto resta nascosto finché serve. */
+/* Tema: blu notte con vetro e accento turchese (modello Smart-2026). Chiaro opzionale dal pulsante sole. */
+:root{--page:radial-gradient(1100px 560px at 10% -10%,rgba(37,99,235,.38),transparent 62%),radial-gradient(900px 520px at 100% 0%,rgba(13,148,136,.2),transparent 60%),linear-gradient(180deg,#07101f,#050912);--barbg:linear-gradient(90deg,rgba(15,56,130,.88),rgba(8,16,36,.9) 62%);--bg:rgba(255,255,255,.05);--surface:#0f1727;--glass:linear-gradient(160deg,rgba(26,40,70,.72),rgba(10,16,30,.72));--daybg:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));--field:rgba(255,255,255,.06);--ink:#eaf0fb;--muted:#8c9ab3;--line:rgba(255,255,255,.1);--accent:#2dd4bf;--accent-ink:#04211d;--accent-soft:rgba(45,212,191,.14);--good:#34d399;--good-soft:rgba(52,211,153,.15);--warn:#fbbf24;--warn-soft:rgba(251,191,36,.15);--bad:#f87171;--bad-soft:rgba(248,113,113,.16);--smart:#818cf8;--smart-soft:rgba(129,140,248,.18);--shadow:0 14px 40px rgba(0,0,0,.35);--sans:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;--head:'Lexend','Manrope',system-ui,sans-serif;--mono:var(--sans);color-scheme:dark}
+:root[data-theme="light"]{--page:linear-gradient(180deg,#e8f0fc,#f5f8fd);--barbg:linear-gradient(90deg,#dbe8ff,#f3f7ff 62%);--bg:#eef2f8;--surface:#ffffff;--glass:#ffffff;--daybg:#ffffff;--field:#ffffff;--ink:#0c1a33;--muted:#5d6b85;--line:#dde4f0;--accent:#0d9488;--accent-ink:#ffffff;--accent-soft:#dff5f2;--good:#15803d;--good-soft:#dcfce7;--warn:#b45309;--warn-soft:#fef3c7;--bad:#b91c1c;--bad-soft:#fee2e2;--smart:#4f46e5;--smart-soft:#eceeff;--shadow:0 1px 2px rgba(15,23,42,.05),0 12px 30px rgba(15,23,42,.07);color-scheme:light}
+*{box-sizing:border-box}html{min-height:100%}body{margin:0;background:var(--page) fixed;color:var(--ink);font:15px/1.5 var(--sans);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.25}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{max-width:1120px;margin:0 auto;padding:18px clamp(14px,3vw,32px) 40px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.brand b{font-size:18px;font-weight:700;letter-spacing:-.01em;display:block}.brand span{font-size:12.5px;color:var(--muted)}
+.menu{position:relative}.menu summary{list-style:none;cursor:pointer;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-weight:600;font-size:14px}
+.menu summary::-webkit-details-marker{display:none}.menu .pop{position:absolute;right:0;top:calc(100% + 6px);z-index:5;display:flex;flex-direction:column;gap:2px;min-width:190px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.menu .pop button{all:unset;cursor:pointer;padding:9px 12px;border-radius:9px;font-size:14px}.menu .pop button:hover{background:var(--accent-soft)}
+.tabs{display:flex;gap:4px;padding:4px;margin-bottom:18px;background:var(--surface);border:1px solid var(--line);border-radius:999px;width:fit-content;max-width:100%;overflow-x:auto}
+.tabs button{all:unset;cursor:pointer;white-space:nowrap;padding:8px 16px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.tabs button:hover{color:var(--ink)}.tabs button[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+.badge{font-size:11px;font-weight:700;background:var(--bad);color:#fff;border-radius:10px;padding:0 6px}
+.main{min-width:0}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.top h2{font-size:24px;font-weight:700;letter-spacing:-.01em;flex:1;min-width:160px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow);min-width:0}
+.card h3{font-size:15px;font-weight:650;margin-bottom:12px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}.card h3 small{font-size:12.5px;font-weight:500;color:var(--muted)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.tiles,.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px}
+.tile{background:var(--bg);border-radius:14px;padding:12px 14px}.tile small{display:block;color:var(--muted);font-size:12.5px}.tile b{font-size:21px;font-weight:700}.tile i{display:block;font-style:normal;font-size:12px;color:var(--muted)}.tile.bad b{color:var(--bad)}.tile.warn b{color:var(--warn)}
+.hero{margin-bottom:16px}.mnav{display:flex;align-items:center;gap:10px;margin-bottom:12px}.mnav h2{font-size:26px;font-weight:700;letter-spacing:-.02em;min-width:190px}
+.ib{all:unset;cursor:pointer;width:36px;height:36px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:18px;color:var(--ink)}.ib:hover{background:var(--accent-soft)}
+.link{all:unset;cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}.link:hover{text-decoration:underline}.link.d{color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}.stat span{display:block;font-size:13px;color:var(--muted)}.stat b{font-size:26px;font-weight:700;letter-spacing:-.02em}.stat b.good{color:var(--good)}.stat b.bad{color:var(--bad)}.stat small{display:block;font-size:12px;color:var(--muted)}
+.cols{display:grid;gap:16px;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);align-items:start}.cols>*{min-width:0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.cal .h{font-size:12px;font-weight:600;color:var(--muted);text-align:center;padding:2px 0 4px}
+.cell{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;min-height:76px;padding:7px 8px;border-radius:12px;background:var(--bg);display:flex;flex-direction:column;gap:3px;border:1.5px solid transparent}
+.cell:hover{border-color:var(--line)}.cell:focus-visible{outline:2px solid var(--accent)}
+.cell .n{font-weight:650;font-size:14px}.cell.off{background:transparent;color:var(--muted)}.cell.sw{background:var(--good-soft)}.cell.has{background:var(--accent-soft)}
+.cell.today .n{background:var(--accent);color:var(--accent-ink);border-radius:999px;width:24px;height:24px;display:grid;place-items:center;font-size:13px}
+.cell.sel{border-color:var(--accent)}.cell.blank{visibility:hidden;cursor:default}
+.cell .c{display:flex;gap:3px;flex-wrap:wrap}.cell .c em{font-size:10px;font-weight:700;font-style:normal;padding:0 5px;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+.cell .c em.w{background:var(--warn-soft);color:var(--warn)}.cell .c em.b{background:var(--bad-soft);color:var(--bad)}.cell .c em.g{background:var(--good-soft);color:var(--good)}
+.cell .bal{margin-top:auto;align-self:flex-end;font-size:11.5px;font-weight:700}.cell .bal.p{color:var(--good)}.cell .bal.m{color:var(--bad)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--bg);border-radius:12px;width:100%}.seg label{position:relative;text-align:center;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}.seg span{display:block;padding:8px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted)}.seg input:checked+span{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.15)}.seg input:focus-visible+span{outline:2px solid var(--accent)}
+.time-row{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:end}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0;max-width:100%}
+input[type=time],input[type=date],input[type=number]{font-variant-numeric:tabular-nums}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent);width:17px;height:17px;padding:0;flex:none}
+textarea{width:100%;min-height:56px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.b{font:600 14px var(--sans);border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:9px 16px;cursor:pointer}
+button.b:hover{filter:brightness(1.07)}button.b.o{background:transparent;color:var(--accent);border-color:var(--line)}button.b.d{background:transparent;color:var(--bad);border-color:var(--line)}button.b.s{padding:6px 11px;font-size:13px}button.b.big{width:100%;padding:11px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:130px;flex:1}.f.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px}
+.form{display:flex;flex-wrap:wrap;gap:12px}.form .full{flex-basis:100%}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}.pill.good{background:var(--good-soft);color:var(--good)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.msg{border-radius:12px;padding:9px 12px;margin:8px 0;font-size:14px;background:var(--accent-soft)}.msg.bad{background:var(--bad-soft);color:var(--bad)}.msg.warn{background:var(--warn-soft);color:var(--warn)}.msg.good{background:var(--good-soft);color:var(--good)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12.5px;color:var(--muted);font-weight:600}td.n,th.n{text-align:right}.sc{overflow-x:auto}
+.bar{height:8px;border-radius:6px;background:var(--bg);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--accent)}.bar.warn i{background:var(--warn)}.bar.bad i{background:var(--bad)}
+.muted{color:var(--muted)}.mono{font-variant-numeric:tabular-nums}.sm{font-size:13px}
+details.card>summary{cursor:pointer;font-weight:650;font-size:15px;list-style:none;display:flex;justify-content:space-between;align-items:center}details.card>summary::-webkit-details-marker{display:none}details.card>summary::after{content:"+";font-size:20px;color:var(--muted);font-weight:400}details.card[open]>summary::after{content:"–"}details.card[open]>summary{margin-bottom:14px}
+details.mini{margin:10px 0 0}details.mini>summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent);list-style:none}details.mini>summary::-webkit-details-marker{display:none}details.mini[open]>summary{margin-bottom:10px}
+ul.l{margin:6px 0;padding-left:18px}ul.l li{margin:3px 0}
+.wk{display:flex;gap:8px;flex-wrap:wrap}.wk label{display:flex;gap:6px;align-items:center;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:14px;cursor:pointer}
+.foot{margin-top:22px;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+.todo{margin-bottom:16px}.todo .msg{margin:6px 0}
+@media (max-width:900px){.cols{grid-template-columns:1fr}.cell{min-height:56px;padding:5px}.cal{gap:4px}}
+@media (max-width:720px){
+ .app{padding-bottom:92px}.mnav h2{font-size:22px;min-width:0;flex:1;text-align:center}.stats{gap:8px}.stat{padding:10px 12px}.stat b{font-size:20px}.stat small{display:none}
+ .tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:10;width:auto;justify-content:space-between;margin:0;box-shadow:var(--shadow);padding:5px}
+ .tabs button{padding:9px 4px;font-size:12px;flex:1 1 0;min-width:0;justify-content:center;gap:3px}.tabs{overflow:hidden}
+ .cell .c em{display:none}.cell .bal{font-size:10.5px}.card{padding:16px}
+}
+
+/* ===== Stile Smart-2026 ===== */
+h1,h2,h3{font-family:var(--head)}
+.app{max-width:1640px;padding:18px clamp(14px,3vw,32px) 40px}
+.topbar{position:sticky;top:0;z-index:20;background:var(--barbg);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1640px;margin:0 auto;padding:10px clamp(14px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}.logo{width:46px;height:46px;border-radius:50%;background:#fff;color:#1d4ed8;display:grid;place-items:center;flex:none;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.brand b{font:800 17px/1.1 var(--head);letter-spacing:.05em;text-transform:uppercase}.brand .sub{font-size:12.5px;color:var(--muted);display:block}
+.hmonth{display:flex}.mpill{display:flex;align-items:center;gap:6px;padding:6px;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.18)}
+:root[data-theme="light"] .mpill{background:#fff}
+.mpill b{font:800 15px var(--head);letter-spacing:.09em;text-transform:uppercase;min-width:200px;text-align:center}
+.mpill .ib{width:34px;height:34px;background:transparent;border:0}.mpill .ib:hover{background:var(--accent-soft)}
+.mpill .link{padding:0 10px 0 4px;font-size:13px}
+.modesw{display:flex;gap:2px;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.18)}.modesw button{all:unset;cursor:pointer;padding:6px 14px;border-radius:999px;font:700 13px var(--sans);color:var(--muted)}.modesw button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}.modesw button:focus-visible{outline:2px solid var(--accent)}
+:root[data-theme="light"] .modesw{background:#fff}
+.hact{display:flex;align-items:center;gap:10px}
+.ic{all:unset;cursor:pointer;position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}.ic:hover{background:var(--accent-soft)}
+.cloud{cursor:pointer}.hide{display:none}.cloud i{position:absolute;right:6px;bottom:7px;width:8px;height:8px;border-radius:50%;background:var(--muted);border:2px solid #0b1a38}.cloud.ok i{background:#34d399}
+.menu summary{display:flex;align-items:center;gap:8px;padding:0 16px;height:42px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-weight:700;font-size:14px}
+.menu .pop{background:var(--surface);border-radius:16px}
+.cta{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:14px;box-sizing:border-box;font:800 14px var(--sans);background:linear-gradient(135deg,#34e0c4,#22c8e8);color:#04211d;box-shadow:0 8px 24px rgba(45,212,191,.28)}.cta:hover{filter:brightness(1.06)}
+.cta:focus-visible,.ic:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabs{background:var(--glass);border-color:var(--line)}
+.tabs button[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+.card{background:var(--glass);border-color:var(--line);border-radius:22px}
+input,select,textarea{background:var(--field)}
+.seg input:checked+span{background:var(--accent-soft);color:var(--accent);box-shadow:none}
+.kpis4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:4px 0 18px}
+.kpi{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:22px;padding:18px 20px;background:var(--glass);box-shadow:var(--shadow)}
+.kpi::after{content:"";position:absolute;right:-50px;top:-50px;width:280px;height:210px;background:radial-gradient(closest-side,var(--tint),transparent);opacity:.55;pointer-events:none}
+.kpi.g{--tint:rgba(16,185,129,.4);--c:#34d399}.kpi.t{--tint:rgba(20,184,166,.36);--c:#2dd4bf}.kpi.r{--tint:rgba(239,68,68,.36);--c:#f87171}.kpi.a{--tint:rgba(245,158,11,.36);--c:#fbbf24}
+:root[data-theme="light"] .kpi::after{opacity:.3}
+.kpi .hd{position:relative;display:flex;gap:10px;align-items:center;font:800 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase}
+.kpi .ico{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.kpi b{position:relative;display:block;margin:14px 0 4px;font:800 32px/1.1 var(--head);letter-spacing:.01em}
+.kpi small{position:relative;color:var(--muted);font-size:13.5px}
+.kpi .meter{position:relative;height:6px;border-radius:6px;background:rgba(127,140,160,.25);margin:10px 0 8px;overflow:hidden}.kpi .meter i{display:block;height:100%;background:var(--c);border-radius:6px}
+.calcard{border:1px solid var(--line);border-radius:26px;padding:22px;background:var(--glass);box-shadow:var(--shadow);margin-bottom:18px}
+.calhd{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px 18px;margin-bottom:18px;font-size:13.5px;font-weight:700}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--c,var(--muted))}
+.legend{display:flex;gap:18px;flex-wrap:wrap;align-items:center;color:var(--muted);font-weight:600;font-size:13px}.legend .link{color:var(--ink);font-weight:700}
+.cal7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.cal7 .wh{font:800 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:6px 12px}
+.day{all:unset;box-sizing:border-box;cursor:pointer;position:relative;min-width:0;min-height:178px;padding:14px 14px 12px;border-radius:16px;border:1px solid var(--line);background:var(--daybg);display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.day::before{content:"";position:absolute;left:0;right:0;top:0;height:2px}
+.day.sw::before{background:var(--smart)}.day.uf::before{background:#8b97ad}.day.open::before{background:#fbbf24}
+.day:hover{border-color:var(--accent)}.day:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.day.wk{border-style:dashed;background:transparent}.day.wk .n{color:var(--muted)}
+.day.blank{visibility:hidden;cursor:default}
+.day.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 26px rgba(45,212,191,.22)}
+.day .t2{display:flex;justify-content:space-between;align-items:center}.day .n{font:800 17px var(--head)}
+.day.today .n{background:var(--accent);color:var(--accent-ink);width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.day .oggi{font:800 10.5px var(--sans);letter-spacing:.1em;color:var(--accent)}
+.lab{font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;width:fit-content;color:var(--muted)}.lab i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.lab.sw{color:var(--smart);background:var(--smart-soft);padding:3px 10px;border-radius:999px}
+.day .c{display:flex;gap:4px;flex-wrap:wrap}.day .c em{font-size:10px;font-weight:800;font-style:normal;padding:1px 6px;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+.day .c em.w{background:var(--warn-soft);color:var(--warn)}.day .c em.b{background:var(--bad-soft);color:var(--bad)}.day .c em.g{background:var(--good-soft);color:var(--good)}
+.det{display:flex;flex-direction:column;gap:5px;margin-top:4px;font-size:13px}.det div{display:flex;justify-content:space-between;gap:8px;color:var(--muted)}.det b{color:var(--ink);font-weight:700}
+.st{margin-top:auto;font-size:12.5px;font-weight:800;line-height:1.35}.st.p{color:var(--good)}.st.m{color:var(--bad)}.st.o{color:var(--warn)}.st.k{color:var(--ink);font-weight:600}
+.day .bal{display:none}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(2,6,15,.62);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;overflow:auto}
+.sheet{width:min(480px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.shd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.shd h3{font:800 18px var(--head);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row.two{width:100%;flex-wrap:nowrap}.row.two .b{flex:1}
+@media (max-width:900px){
+ .kpis4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{padding:14px}.kpi b{font-size:24px}
+ .calcard{padding:14px;border-radius:20px}.cal7{gap:5px}.cal7 .wh{padding:4px 2px;text-align:center;font-size:10px}
+ .day{min-height:64px;padding:7px 6px;border-radius:12px;gap:3px}.day .n{font-size:14px}.day.today .n{width:26px;height:26px;border-radius:8px}
+ .det,.lab,.st,.day .oggi{display:none}.day .bal{display:block;margin-top:auto;align-self:flex-end;font-size:11px;font-weight:800}.day .bal.p{color:var(--good)}.day .bal.m{color:var(--bad)}
+ .day .c em{font-size:9px;padding:0 4px}.mpill b{min-width:0;flex:1}.hmonth{order:3;width:100%}.mpill{width:100%;justify-content:space-between}
+ .legend{gap:10px 14px;font-size:12px}
+}
+@media (max-width:720px){
+ .modesw{order:2}.modesw button{padding:5px 11px}
+ .brand b{font-size:14px}.logo{width:38px;height:38px}.hact{gap:4px}.cta{padding:0 12px;font-size:13px}.menu summary{padding:0 12px}
+ .tabs{background:var(--surface)}
+ .modal{place-items:end center;padding:0}.sheet{border-radius:24px 24px 0 0;max-height:92vh;width:100%}
+}
+@media (max-width:720px){.sheet .pair{grid-template-columns:1fr}}
+@media (max-width:420px){.cta svg{display:none}.menu summary svg{display:none}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="bar-in">
+<div class="brand"><span class="logo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></svg></span><div><b id="ttl">Timbrature Smart Pro</b><span class="sub">presenze personali</span></div></div>
+<div class="hmonth" id="hmonth"></div>
+<div class="modesw" id="modesw" role="group" aria-label="Modello"></div>
+<div class="hact"><button type="button" class="ic cloud" id="cloud" data-act="cloud" aria-label="Sincronizzazione"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg><i></i></button>
+<button class="ic" type="button" data-act="theme" aria-label="Cambia tema"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+<details class="menu" id="menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Esporta</summary><div class="pop"><button type="button" data-act="csv">CSV del mese</button><button type="button" data-act="xlsx">Report Excel</button></div></details>
+<button class="cta" type="button" data-act="swopen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Smart del mese</button></div>
+</div></header>
+<div class="app">
+<nav class="tabs" id="nav" aria-label="Sezioni"></nav>
+<main class="main" id="main" aria-live="polite"></main>
+<footer class="foot" id="foot"></footer>
+</div>
+<script>
+(function(){
+'use strict';
+/* ===== CONFIGURAZIONE FIREBASE: incolla qui i valori del tuo progetto (Impostazioni progetto, Le tue app, Configurazione SDK) ===== */
+var FIREBASE_CONFIG={apiKey:'AIzaSyChVe4dbBFwpq2IDLZ4Gw_TfozCtEefqzI',authDomain:'timbrature-smart-pro.firebaseapp.com',projectId:'timbrature-smart-pro'};
+var fbUser=null,fbReady=false;
+try{document.documentElement.setAttribute('data-theme',localStorage.getItem('tc_theme')==='light'?'light':'dark')}catch(e){document.documentElement.setAttribute('data-theme','dark')}
+/* ===== utilità ===== */
+var pad=function(n){return String(n).padStart(2,'0')};
+var K=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+var P=function(s){var a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
+var addD=function(s,n){var d=P(s);d.setDate(d.getDate()+n);return K(d)};
+var M=function(t){if(!t)return null;var a=t.split(':').map(Number);return a[0]*60+a[1]};
+var TM=function(m){return pad(Math.floor(m/60))+':'+pad(m%60)};
+var HM=function(m){var s=m<0?'-':'';m=Math.abs(Math.round(m));return s+Math.floor(m/60)+'h'+pad(m%60)};
+var qS=function(m){return Math.floor(m/15)*15};var qE=function(m){return Math.ceil(m/15)*15};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var MESI=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+var GG=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+var fmtD=function(s){var d=P(s);return GG[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MESI[d.getMonth()].slice(0,3).toLowerCase()+' '+d.getFullYear()};
+var fmtE=function(n){return (Math.round(n*100)/100).toFixed(2).replace('.',',')+' €'};
+var today=K(new Date());var ymOf=function(s){return s.slice(0,7)};
+var wd=function(s){return P(s).getDay()};
+var holC={};
+function hols(y){if(holC[y])return holC[y];var s={};['01-01','01-06','04-25','05-01','06-02','08-15','11-01','12-08','12-25','12-26'].forEach(function(x){s[y+'-'+x]=1});
+var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;
+s[K(new Date(y,mo-1,da+1))]=1;return holC[y]=s}
+var isHol=function(s){return !!hols(+s.slice(0,4))[s]};
+var isWork=function(s){var w=wd(s);return w>0&&w<6&&!isHol(s)};
+var diffD=function(a,b){return Math.round((P(b)-P(a))/864e5)};
+function workDays(a,b){var n=0,s=a;while(s<=b){if(isWork(s))n++;s=addD(s,1)}return n}
+
+/* ===== persistenza: account (db privato) con ripiego su browser ===== */
+var mem={},col=null,status='browser',LS='timbrature_completo_v1';
+function lsLoad(){try{var j=JSON.parse(localStorage.getItem(LS)||'{}');for(var k in j)mem[k]=j[k]}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(mem))}catch(e){}}
+function put(o){mem[o.k]=o;if(col){col.doc(o.k).set(o).catch(function(){status='errore di salvataggio';paintStat()})}else lsSave()}
+function del(k){delete mem[k];if(col){col.doc(k).delete().catch(function(){})}else lsSave()}
+function paintStat(){var s=document.getElementById('foot');if(s)s.innerHTML='<span>Sincronizzazione: '+esc(status==='account'?'dati salvati nel tuo account':status==='browser'?'solo su questo browser, nessuna sincronizzazione':status)+'</span><span>Versione 2026.12.14.3 · '+(status==='account'?'cloud':'locale')+'</span>'}
+var DEF={nome:'',lvl:'low',quadro:false,band:1,extra:'str',mode:'full'};
+function S(){return Object.assign({},DEF,mem.settings||{})}
+function saveS(p){var s=Object.assign({},S(),p);s.k='settings';put(s)}
+var ents=function(){if(S().mode==='smart')return [];return Object.keys(mem).filter(function(k){return k.indexOf('e_')===0}).map(function(k){return mem[k]})};
+function dayRec(ds){return mem['day_'+ds]||{}}
+function dayUp(ds,fn){var d=mem['day_'+ds]||{k:'day_'+ds,ds:ds};d=JSON.parse(JSON.stringify(d));fn(d);put(d)}
+
+/* ===== tipi di giustificativo (norme sezione 8) ===== */
+var TY={
+ferie:{l:'Ferie',g:'Ordinari',m:'b',code:'F',h:'Minimo 30 minuti, multipli di 15. Richiesta anticipata al Responsabile.'},
+par:{l:'Permesso annuo retribuito',g:'Ordinari',m:'b',code:'P',h:'Minimo 1 ora, multipli di 1 ora.'},
+rec:{l:'Permesso a recupero',g:'Ordinari',m:'p',code:'R',h:'3 permessi al mese da max 2 ore, più 1 da max 3 ore (4 per i Quadri). Recupero entro il mese. Non consecutivo ad altri giustificativi.'},
+visita:{l:'Visita medica / esame clinico',g:'Retribuiti vari',m:'p',code:'V',cap:180,h:'Fino a 3 ore. Serve certificazione con la durata della permanenza in ambulatorio.'},
+fisio:{l:'Fisioterapia, medicazioni, estrazione dentaria',g:'Retribuiti vari',m:'p',code:'V',cap:120,h:'Fino a 2 ore, possibilmente a inizio o fine orario. Serve certificazione.'},
+ricovero:{l:'Ricovero di un parente stretto',g:'Retribuiti vari',m:'f',code:'A',h:'Genitori, coniuge, convivente, figli, fratelli, suoceri. Giornata del ricovero; day-hospital solo se urgente. Serve certificato di ricovero.'},
+lutto:{l:'Decesso di un familiare',g:'Retribuiti vari',m:'f',code:'A',h:'Sostituisce la L. 53/2000.'},
+funerale:{l:'Funerali di un collega (rappresentanza)',g:'Retribuiti vari',m:'p',code:'A',cap:240,h:'Fino a 4 ore per i dipendenti delegati.'},
+pat:{l:'Congedo obbligatorio del padre',g:'Retribuiti vari',m:'f',code:'A',h:'10 giornate anche non continuative, entro il quinto mese di vita. Preavviso di almeno 5 giorni.'},
+nido:{l:'Inserimento al nido / scuola materna',g:'Retribuiti vari',m:'p',code:'A',pool:'nido',poolH:10,h:'10 ore all\'anno, frazionabili in quote orarie.'},
+dis:{l:'Assistenza figli disabili (fino a 12 anni)',g:'Retribuiti vari',m:'p',code:'A',pool:'dis',poolH:16,h:'16 ore all\'anno in più rispetto alla norma, frazionabili.'},
+g75:{l:'Day hospital o ricovero di genitore 75+',g:'Retribuiti vari',m:'p',code:'A',pool:'g75',poolH:8,h:'8 ore all\'anno, frazionabili.'},
+malattia:{l:'Malattia',g:'Salute',m:'f',code:'M',sick:1,h:'Comunica entro il primo giorno e fornisci il protocollo entro 2 giorni.'},
+infortunio:{l:'Infortunio',g:'Salute',m:'f',code:'I',sick:1,h:'Comunicalo subito al Responsabile; poi numero del certificato all\'Ufficio Personale.'}
+};
+var LUTTO={c:['Coniuge o convivente',4],n:['Nonni, genitori, figli, fratelli',3],s:['Suoceri, zii, cugini, cognati, nipoti, generi, nuore',1]};
+var PHONE='040/6706000';
+
+/* ===== calcolo ===== */
+function entMin(e,ds){
+ if(e.from&&e.to){return e.date===ds?qE(M(e.to))-qS(M(e.from)):0}
+ var end=e.end||e.date;return ds>=e.date&&ds<=end&&(TY[e.type].sick||isWork(ds))?480:0}
+function entTot(e){if(e.from&&e.to)return qE(M(e.to))-qS(M(e.from));return workDays(e.date,e.end||e.date)*480}
+var BAND=[720,750,780,810];
+function dayCalc(ds){
+ var d=dayRec(ds),st=S(),p=d.p||{};
+ var r={ds:ds,work:isWork(ds),hol:isHol(ds),w:wd(ds),p:p,sw:!!d.sw,abs:{},absMin:0,flex:0,lateIn:0,lateRet:0,worked:null,credit:0,gap:0,tr:false,str:0,rec:0,flags:[],parts:[],paid:0,trH:0,tot:0,endTheo:1005,startTheo:480,nomEnd:0};
+ ents().forEach(function(e){
+  if(TY[e.type]){var m=entMin(e,ds);if(m){r.abs[e.type]=(r.abs[e.type]||0)+m;r.absMin+=m;if(e.type==='rec')r.rec+=m;if(TY[e.type].g==='Retribuiti vari')r.paid+=m;if(e.from&&e.to&&e.date===ds)r.parts.push([qS(M(e.from)),qE(M(e.to))])}}
+  else if(e.type==='tr'){if(ds>=e.date&&ds<=e.end)r.tr=true}
+  else if(e.type==='str'&&e.date===ds){r.str+=M(e.to)-M(e.from)}
+ });
+ r.parts.forEach(function(x){if(x[0]<=r.startTheo)r.startTheo=Math.max(r.startTheo,x[1]);if(x[1]>=r.endTheo)r.endTheo=Math.min(r.endTheo,x[0])});
+ var full=r.absMin>=480,inn=M(p.in),out=M(p.out),l1=M(p.l1),l2=M(p.l2);
+ var bs=BAND[d.band!=null?d.band:st.band];
+ r.nomEnd=(d.shift&&l1!=null?qS(l1):bs)+45;
+ if(inn!=null&&out!=null&&out>inn){
+  var lun=(l1!=null&&l2!=null&&l2>l1)?l2-l1:45;
+  r.worked=out-inn-lun;
+  if(r.work&&!r.sw&&!r.tr){
+   r.lateIn=Math.max(0,inn-r.startTheo);
+   r.lateRet=(l2!=null)?Math.max(0,l2-r.nomEnd):0;
+   r.flex=r.lateIn+r.lateRet;
+   r.credit=Math.max(0,out-r.endTheo-r.str);
+   if(!full&&!r.tr&&out<r.endTheo)r.gap=r.endTheo-out;
+  }
+ }
+ r.trH=(r.tr&&r.work)?480:0;if(r.trH)r.paid=0;
+ r.tot=r.trH?480:(r.worked||0)+r.paid;
+ if(r.work&&!full&&!r.tr&&!r.sw&&ds<today&&(inn==null||out==null))r.flags.push('Timbrature mancanti');
+ return r}
+function monthStats(ym){
+ var a=ym.split('-').map(Number),n=new Date(a[0],a[1],0).getDate(),st=S(),basket=20;
+ var o={ym:ym,days:[],flexFree:0,basketUsed:0,debt:0,credit:0,covDay:0,gap:0,rec:0,str:0,strFer:0,sat:0,worked:0,sw:0,missing:0,sabInd:0,tot:0,paid:0,trD:0,punch:0,ab:{}};
+ for(var i=1;i<=n;i++){var ds=ym+'-'+pad(i),r=dayCalc(ds);
+  if(r.flex>0){if(r.flex<=60){o.flexFree+=r.flex;o.debt+=r.flex}else{var ov=r.flex-60;if(basket>=ov){basket-=ov;o.basketUsed+=ov;o.debt+=r.flex}else{o.covDay+=r.flex;r.covered=true}}}
+  o.debt+=r.rec;o.rec+=r.rec;o.credit+=r.credit;o.gap+=r.gap;o.str+=r.str;if(r.work)o.strFer+=r.str;
+  if(r.worked!=null){o.worked+=r.worked;if(r.w===6&&!r.hol)o.sat+=r.worked}
+  o.tot+=r.tot;o.paid+=r.paid;if(r.trH)o.trD++;else if(r.worked!=null)o.punch+=r.worked;Object.keys(r.abs).forEach(function(t){o.ab[t]=(o.ab[t]||0)+r.abs[t]});
+  if(r.sw)o.sw++;if(r.flags.length)o.missing++;
+  o.days.push(r)}
+ /* Saldo giorno per giorno: prima si usano i minuti in più, poi (a scelta) i blocchi extra da 15, altrimenti si recupera nei giorni dopo. */
+ var piu=0,ext=0,debt=0;
+ o.days.forEach(function(r){
+  var dn=r.credit-(r.covered?0:r.flex)-r.rec;r.dn=dn;r.rp=0;r.uP=0;r.uE=0;r.dBt=0;r.needChoice=false;
+  if(dn>0){var rp=Math.min(debt,dn);debt-=rp;r.rp=rp;piu+=dn-rp;var b=Math.floor(piu/15)*15;ext+=b;piu-=b}
+  else if(dn<0){var n=-dn,u=Math.min(piu,n);piu-=u;n-=u;r.uP=u;
+   if(n>0){var ch=dayRec(r.ds).cov;
+    if(ext>0){
+     if(ch==='extra'){var need=Math.ceil(n/15)*15,take=Math.min(need,ext);ext-=take;var cv=Math.min(n,take);n-=cv;r.uE=cv;if(take>cv)piu+=take-cv;
+      var b2=Math.floor(piu/15)*15;ext+=b2;piu-=b2}
+     else{if(ch!=='rec')r.needChoice=true}}
+    if(n>0){debt+=n;r.dBt=n}}}
+ });
+ o.piu=piu;o.ext=ext;o.short=debt;o.surplus=piu+ext;o.cover=o.covDay+o.gap+o.short;o.basketLeft=basket;
+ o.sabInd=(st.lvl==='B2'||st.lvl==='B3')?Math.round(o.sat/60*18*100)/100:0;
+ return o}
+function recUse(ym,skipId){
+ var l=ents().filter(function(e){return e.type==='rec'&&ymOf(e.date)===ym&&e.k!=='e_'+skipId}).map(function(e){return entTot(e)});
+ var big=l.filter(function(x){return x>120}).length,small=l.length-big;return {big:big,small:small,list:l}}
+function poolUsed(type,y,skipK){
+ return ents().filter(function(e){return e.type===type&&e.date.slice(0,4)===y&&e.k!==skipK}).reduce(function(a,e){return a+entTot(e)},0)}
+
+/* ===== validazione ===== */
+function overlap(e,id){
+ var out=[];ents().forEach(function(o){if(!TY[o.type]||o.k===id)return;
+  var days=[];var s=e.date,end=e.end||e.date;if(e.from)end=e.date;
+  while(s<=end){if(entMin(o,s)&&(!e.from||!o.from||!(qE(M(e.to))<=qS(M(o.from))||qS(M(e.from))>=qE(M(o.to)))))days.push(s);s=addD(s,1)}
+  if(days.length)out.push(o)});return out}
+function validate(e,id){
+ var er=[],wa=[],td=TY[e.type],y=(e.date||today).slice(0,4);
+ if(!e.date){er.push('Indica la data.');return {er:er,wa:wa}}
+ if(!e.from&&e.end&&e.end<e.date)er.push('La data finale precede quella iniziale.');
+ var d=null;
+ if(e.from){var f=M(e.from),t=M(e.to);if(f==null||t==null||t<=f){er.push('Orario non valido: la fine deve seguire l\'inizio.')}else{d=qE(t)-qS(f)}}
+ else d=entTot(e);
+ if(!td.sick){var single=e.from||!e.end||e.end===e.date;if(single&&!isWork(e.date))er.push('Il '+fmtD(e.date)+' non è un giorno lavorativo.');else if(!single&&workDays(e.date,e.end)===0)er.push('Nel periodo scelto non ci sono giorni lavorativi.')}
+ if(d!=null&&!er.length){
+  if(e.type==='ferie'&&e.from&&d<30)er.push('Le ferie a ore hanno un minimo di 30 minuti.');
+  if(e.type==='par'&&e.from&&(d<60||d%60))er.push('I permessi annui si fruiscono a ore intere (minimo 1 ora).');
+  if(td.cap&&d>td.cap)er.push('Massimo '+HM(td.cap)+' per questa causale.');
+  if(e.type==='fisio'&&e.from){var f2=M(e.from),t2=M(e.to);if(!(f2<=495||t2>=990))wa.push('Meglio all\'inizio o alla fine dell\'orario di lavoro.')}
+  if(td.pool){var used=poolUsed(e.type,y,id)+d;if(used>td.poolH*60)er.push('Superi le '+td.poolH+' ore annue: già usate '+HM(used-d)+'.')}
+  if(e.type==='pat'){var gd=poolUsed('pat',y,id)+d;if(gd>10*480)er.push('Superi le 10 giornate di congedo.');
+   if(e.date>=today&&diffD(today,e.date)<5)wa.push('Serve un preavviso di almeno 5 giorni al datore di lavoro.');
+   if(e.nascita&&e.date>addD(e.nascita,152))er.push('Il congedo va fruito entro il quinto mese di vita del figlio.')}
+  if(e.type==='lutto'){var mx=(LUTTO[e.rel]||LUTTO.c)[1];if(workDays(e.date,e.end||e.date)>mx)er.push('Per questo grado di parentela spettano '+mx+' giorni.')}
+  if(e.type==='rec'){
+   var q=S().quadro?240:180;if(d>q)er.push('Massimo '+HM(q)+' per un permesso a recupero.');
+   var u=recUse(ymOf(e.date),id.slice(2)),big=u.big+(d>120?1:0),small=u.small+(d>120?0:1);
+   if(big>1)er.push('Hai già usato il permesso mensile da '+HM(q)+'.');
+   else if(small>3+(1-big))er.push('Hai già usato i 3 permessi mensili da 2 ore.');
+   if(ents().some(function(o){return TY[o.type]&&o.k!==id&&entMin(o,e.date)}))er.push('Il permesso a recupero non può essere consecutivo ad altri giustificativi dello stesso giorno.');
+  }
+ }
+ if(!er.length){var ov=overlap(e,id);if(ov.length)er.push('Si sovrappone a: '+ov.map(function(o){return TY[o.type].l+' del '+fmtD(o.date)}).join(', ')+'.')}
+ if(!er.length&&e.date<today&&!td.sick)wa.push('Assenza nel passato: regolarizzala entro il primo giorno di rientro.');
+ return {er:er,wa:wa}}
+function validateStr(e){
+ var er=[],wa=[],st=S();
+ if(!e.date||!e.from||!e.to){return {er:['Compila data, inizio e fine.'],wa:wa}}
+ var d=M(e.to)-M(e.from);if(d<30)er.push('La durata minima è mezz\'ora.');
+ var work=isWork(e.date),dom=wd(e.date)===0||isHol(e.date);
+ if(st.lvl!=='low'&&!dom)er.push('Per il tuo livello lo straordinario è ammesso solo di domenica o in una festività infrasettimanale.');
+ if(st.lvl==='low'&&work&&M(e.from)<1005)wa.push('Nei giorni feriali lo straordinario inizia al termine del normale orario (16:45).');
+ if(!work)wa.push('Giornata non lavorativa: l\'autorizzazione va chiesta all\'Ufficio del Personale per l\'accesso allo Stabilimento.');
+ if(st.extra==='banca'&&st.lvl==='low'&&!work)wa.push('Fuori dai giorni feriali non si accantona in banca ore: viene pagato come straordinario.');
+ wa.push('Inserisci prima la richiesta in SAP, funzione "Richiesta indennità/straordinari".');
+ return {er:er,wa:wa}}
+
+/* ===== promemoria ===== */
+function reminders(){
+ var r=[],cur=ymOf(today);
+ ents().forEach(function(e){
+  if(e.type==='tr'){var due=addD(e.end,5);
+   if(!e.nota){var dd=diffD(today,due);if(e.end<=today){r.push({lv:dd<0?'bad':'warn',t:'Nota spese trasferta "'+e.dest+'": consegna all\'Ufficio Personale entro il '+fmtD(due)+(dd<0?' (scaduta)':'')+'.'})}}
+   if(ymOf(e.date)!==ymOf(e.end))r.push({lv:'info',t:'Trasferta "'+e.dest+'" a cavallo di più mesi: una nota spese per ogni mese, entro il 5 del mese successivo.'})}
+  if(TY[e.type]&&TY[e.type].sick){
+   if(!e.com)r.push({lv:'bad',t:TY[e.type].l+' dal '+fmtD(e.date)+': comunica l\'assenza a '+PHONE+' e al diretto superiore.'});
+   if(!e.prot&&e.date<=today){var dl=addD(e.date,2);r.push({lv:today>dl?'bad':'warn',t:TY[e.type].l+': numero di protocollo del certificato da comunicare entro il '+fmtD(dl)+'.'})}
+   if(!e.cert&&e.end&&e.end<today)r.push({lv:'warn',t:TY[e.type].l+' conclusa: '+(e.type==='malattia'?'se rientri prima, serve il certificato di idoneità.':'consegna il certificato definitivo di guarigione.')})}
+ });
+ var ms=monthStats(cur);
+ if(ms.missing)r.push({lv:'warn',t:ms.missing+' giorn'+(ms.missing>1?'i':'o')+' di '+MESI[+cur.slice(5)-1].toLowerCase()+' senza timbrature complete.'});
+ if(ms.short>0)r.push({lv:'warn',t:'Recupero mancante nel mese in corso: '+HM(ms.short)+'. Se non recuperato passa a ferie, poi permessi annui.'});
+ if(ms.covDay>0||ms.gap>0)r.push({lv:'bad',t:'Da coprire in ferie/permessi: '+HM(ms.covDay+ms.gap)+' (flessibilità oltre il limite o uscite anticipate senza giustificativo).'});
+ var y=+today.slice(0,4),nm=+today.slice(5,7)===12?(y+1)+'-01':y+'-'+pad(+today.slice(5,7)+1),dl=addD(nm+'-01',-10);
+ var dd=diffD(today,dl);if(dd<=10&&dd>=0)r.push({lv:'info',t:'Smart working di '+MESI[+nm.slice(5)-1].toLowerCase()+': carica la pianificazione in SAP entro il '+fmtD(dl)+'.'});
+ return r}
+
+/* ===== interfaccia ===== */
+var ui={open:false,openSw:false,view:'mese',dmsg:null,date:today,month:cur0(),sw:cur0(),draft:null,editId:null,msg:null,trDraft:null,strDraft:null};
+function cur0(){return today.slice(0,7)}
+function VIEWS(){if(S().mode==='smart')return [['mese','Mese'],['imp','Altro']];var banca=S().extra==='banca'&&S().lvl==='low';return [['mese','Mese'],['giust','Assenze'],['str',banca?'Banca ore':'Straordinari'],['tr','Trasferte'],['imp','Altro']]}
+function drawNav(){var n=reminders().filter(function(x){return x.lv==='bad'}).length;
+ nav.innerHTML=VIEWS().map(function(v){return '<button type="button" data-view="'+v[0]+'"'+(ui.view===v[0]?' aria-current="page"':'')+'>'+v[1]+(v[0]==='mese'&&n?'<span class="badge">'+n+'</span>':'')+'</button>'}).join('')}
+function go(v){ui.view=v;ui.msg=null;try{history.replaceState(null,'','#'+v)}catch(e){}render();window.scrollTo(0,0)}
+function msgs(list){return list.map(function(m){return '<div class="msg '+(m.lv==='info'?'':m.lv)+'">'+esc(m.t)+'</div>'}).join('')}
+function opt(v,l,sel){return '<option value="'+esc(v)+'"'+(sel===v?' selected':'')+'>'+esc(l)+'</option>'}
+function tile(l,v,i,c){return '<div class="tile '+(c||'')+'"><small>'+esc(l)+'</small><b>'+esc(v)+'</b>'+(i?'<i>'+esc(i)+'</i>':'')+'</div>'}
+function monthNav(key){var ym=ui[key],a=ym.split('-').map(Number);return '<div class="row"><button class="b o s" type="button" data-act="mnav" data-k="'+key+'" data-n="-1" aria-label="Mese precedente">‹</button><b>'+MESI[a[1]-1]+' '+a[0]+'</b><button class="b o s" type="button" data-act="mnav" data-k="'+key+'" data-n="1" aria-label="Mese successivo">›</button></div>'}
+
+/* --- Mese: schermata principale --- */
+function ico(n){var p={plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',bolt:'<path d="M13 3 5 13h6l-1 8 8-10h-6z"/>',hour:'<path d="M6 3h12M6 21h12M7 3v3.5L12 12l-5 5.5V21M17 3v3.5L12 12l5 5.5V21"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>'};return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p[n]+'</svg>'}
+function kpi(c,i,l,v,sub,pct){return '<div class="kpi '+c+'"><div class="hd"><span class="ico">'+ico(i)+'</span>'+l+'</div><b>'+v+'</b>'+(pct!=null?'<div class="meter"><i style="width:'+pct+'%"></i></div>':'')+'<small>'+sub+'</small></div>'}
+function sg(n){return n>0?'+'+n:n<0?'−'+Math.abs(n):'0'}
+function closeModals(){ui.open=false;ui.openSw=false;ui.dmsg=null;render()}
+function vMese(){
+ var ym=ui.month;if(ymOf(ui.date)!==ym)ui.date=ym===cur0()?today:ym+'-01';
+ var ds=ui.date,ms=monthStats(ym),a=ym.split('-').map(Number),off=(new Date(a[0],a[1]-1,1).getDay()+6)%7,st=S();
+ var miss=ms.short+ms.gap+ms.covDay,extra=ms.ext,blocks=extra/15;
+ var all=reminders(),rm=all.filter(function(x){return x.lv!=='info'});
+ var openN=ms.days.filter(function(r){return r.p.in&&!r.p.out&&!r.tr}).length,free=Math.max(0,20-ms.basketUsed);
+ var modal=ui.open||ui.openSw;
+ var h='<div class="kpis4">'
+  +kpi('g','plus','Minuti in più',sg(ms.piu)+' min','Residuo dopo i blocchi extra')
+  +kpi('t','bolt','Minuti extra',extra+' min',blocks>0?blocks+(blocks===1?' blocco':' blocchi')+' da 15 min':'Nessun blocco da 15 min')
+  +kpi('r','minus','Minuti mancanti',miss+' min',miss?'Da sistemare o gestire in SAP':'Tutto a posto')
+  +kpi('a','hour','Basket ingresso',ms.basketUsed+' / 20 min',free+' min disponibili',Math.min(100,ms.basketUsed/20*100))+'</div>';
+ if(ui.dmsg&&!modal)h+='<div class="msg good">'+esc(ui.dmsg)+'</div>';
+ var pend=ms.days.filter(function(r){return r.needChoice});
+ if(pend.length&&!modal)h+='<div class="msg warn">'+(pend.length===1?'Un giorno ha':pend.length+' giorni hanno')+' un ritardo da coprire: scegli se usare i minuti extra o recuperare nei giorni dopo. <button class="link" type="button" data-act="selday" data-ds="'+pend[0].ds+'">Scegli ora</button></div>';
+ if(rm.length)h+='<section class="todo">'+msgs(rm.slice(0,3))+(rm.length>3?'<p class="muted sm">Altre '+(rm.length-3)+' voci nel riepilogo in fondo.</p>':'')+'</section>';
+ h+='<section class="calcard"><div class="calhd"><span>'+(openN?'<span class="dot" style="--c:#fbbf24"></span>'+openN+(openN===1?' giornata aperta':' giornate aperte'):'<span class="dot" style="--c:#34d399"></span>Tutto registrato')+'</span>'
+  +'<div class="legend"><span><span class="dot" style="--c:#8b97ad"></span>Ufficio</span><span><span class="dot" style="--c:var(--smart)"></span>Smart working</span><span><span class="dot" style="--c:#fbbf24"></span>Aperta</span><span>Saldo − / +</span><button class="link" type="button" data-act="reset">Azzera il mese</button></div></div>'
+  +'<div class="cal7">'+['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].map(function(x){return '<div class="wh">'+x+'</div>'}).join('');
+ for(var i=0;i<off;i++)h+='<span class="day blank"></span>';
+ ms.days.forEach(function(r,i){
+  var p=r.p,inn=p.in,out=p.out,open=inn&&!out&&!r.tr,bal=(r.worked!=null&&r.work&&!r.sw&&!r.tr)?r.credit-r.flex-r.rec:null,c='';
+  if(r.hol)c+='<em class="w">FES</em>';if(r.sw)c+='<em class="g">SW</em>';Object.keys(r.abs).forEach(function(t){c+='<em class="'+(TY[t].sick?'b':'')+'">'+TY[t].code+'</em>'});if(r.tr)c+='<em class="g">TR</em>';if(r.str)c+='<em class="w">ST</em>';if(r.flags.length)c+='<em class="b">!</em>';
+  var lun=(p.l1&&p.l2&&M(p.l2)>M(p.l1))?(M(p.l2)-M(p.l1))+' min':'45 min standard';
+  var lab=(inn||out)?(r.sw?'<span class="lab sw"><i></i>Smart working</span>':'<span class="lab"><i></i>Ufficio</span>'):'';
+  var det=inn?'<div class="det"><div>Entrata<b>'+esc(inn)+'</b></div>'+(out?'<div>Pranzo<b>'+esc(lun)+'</b></div><div>Uscita<b>'+esc(out)+'</b></div>':'')+'</div>':'';
+  var stt='';
+  if(open)stt='<span class="st o">Giornata aperta · uscita da inserire</span>';
+  else if(r.needChoice)stt='<span class="st o">Ritardo '+(-r.dn-r.uP)+' min · scegli come coprire</span>';
+  else if(r.worked!=null&&(r.uP||r.uE||r.dBt||r.rp)&&r.dn<0)stt='<span class="st '+(r.dBt?'m':'k')+'">'+(r.uP?'−'+r.uP+' dai min in più<br>':'')+(r.uE?'−'+r.uE+' dai min extra<br>':'')+(r.dBt?'−'+r.dBt+' da recuperare':'')+'</span>';
+  else if(r.worked!=null&&r.rp&&r.dn>0)stt='<span class="st p">Recuperati '+r.rp+' min'+(r.dn>r.rp?'<br>+'+(r.dn-r.rp)+' min':'')+'</span>';
+  else if(r.worked!=null){if(bal>0)stt='<span class="st p">'+(bal>=15?'Extra: +'+Math.floor(bal/15)*15+' min'+(bal%15?'<br>+'+bal%15+' min':''):'+'+bal+' min')+'</span>';else if(bal<0)stt='<span class="st m">−'+Math.abs(bal)+' min</span>';else stt='<span class="st k">Orario completo</span>'}
+  h+='<button type="button" class="day'+(r.work?'':' wk')+(r.sw?' sw':((inn||out)?' uf':''))+(open?' open':'')+(r.ds===today?' today':'')+'" data-act="selday" data-ds="'+r.ds+'" aria-label="'+esc(fmtD(r.ds))+'"><span class="t2"><span class="n">'+(i+1)+'</span>'+(r.ds===today?'<span class="oggi">OGGI</span>':'')+'</span>'+lab+(c?'<span class="c">'+c+'</span>':'')+det+stt+(bal!==null?'<span class="bal '+(bal>0?'p':bal<0?'m':'')+'">'+sg(bal)+'</span>':'')+'</button>'});
+ h+='</div></section>';
+ h+='<details class="card"><summary>Riepilogo di '+MESI[a[1]-1].toLowerCase()+'</summary><div class="tiles">'+tile('Ore computate',HM(ms.tot),'timbrate '+HM(ms.punch)+' · permessi '+HM(ms.paid)+' · trasferte '+HM(ms.trD*480))+tile('Da recuperare',HM(ms.debt),'flessibilità + permessi a recupero')+tile('Maggior presenza',HM(ms.credit))+tile('Da coprire in ferie/PAR',HM(ms.cover),'via SAP',ms.cover?'bad':'')+tile('Smart working',ms.sw+' gg')+tile(st.extra==='banca'&&st.lvl==='low'?'Banca ore':'Straordinari',HM(st.extra==='banca'&&st.lvl==='low'?ms.strFer:ms.str))+(st.lvl==='B2'||st.lvl==='B3'?tile('Indennità sabato',fmtE(ms.sabInd),HM(ms.sat)+' × 18,00 €'):'')+'</div>'+(all.length?msgs(all):'<p class="muted">Nessun promemoria.</p>')
+ +'<p class="muted sm">Legenda: F ferie · P permesso annuo · R recupero · V visita/cure · M malattia · I infortunio · A altri permessi · TR trasferta · SW smart working · ST straordinario · ! timbrature mancanti. Tasti: ← → mese, T oggi, Esc chiude.</p></details>';
+ if(ui.open)h+=daySheet(ds,ms);
+ if(ui.openSw)h+=swSheet(a);
+ return h}
+function daySheet(ds,ms){
+ var d=dayRec(ds),p=d.p||{},r=ms.days.filter(function(x){return x.ds===ds})[0],st=S(),bandSel=d.band!=null?String(d.band):'',more=!!(p.l1||p.l2||d.note||d.shift||d.band!=null);
+ var h='<div class="modal"><div class="sheet" role="dialog" aria-modal="true" aria-label="Giornata"><div class="shd"><h3>'+esc(fmtD(ds))+' '+(r.hol?'<span class="pill warn">Festivo</span>':!r.work?'<span class="pill">Non lavorativo</span>':'')+'</h3><button class="ic" type="button" data-act="dcancel" aria-label="Chiudi">'+ico('x')+'</button></div>'+(ui.dmsg?'<div class="msg good">'+esc(ui.dmsg)+'</div>':'')
+ +'<form id="fDay" class="form" autocomplete="off"><div class="seg full" role="radiogroup" aria-label="Tipo di giornata"><label><input type="radio" name="type" value="ufficio" data-chg="dtype"'+(d.sw?'':' checked')+'><span>Ufficio</span></label><label><input type="radio" name="type" value="sw" data-chg="dtype"'+(d.sw?' checked':'')+'><span>Smart working</span></label></div>'
+ +'<div class="pair"><div class="time-row"><label class="f"><span>Entrata</span><input type="time" name="in" value="'+esc(p.in||'')+'"></label><button class="b o s" type="button" data-act="nowf" data-f="in">Ora</button></div>'
+ +'<div class="time-row"><label class="f"><span>Uscita</span><input type="time" name="out" value="'+esc(p.out||'')+'"></label><button class="b o s" type="button" data-act="nowf" data-f="out">Ora</button></div></div>'
+ +'<button class="link full" type="button" data-act="calc8" style="text-align:left">Calcola uscita per 8 ore</button>'
+ +'<details class="mini full"'+(more?' open':'')+'><summary>Pausa e note</summary><div class="form"><div class="pair"><div class="time-row"><label class="f"><span>Uscita pausa</span><input type="time" name="l1" value="'+esc(p.l1||'')+'"></label><button class="b o s" type="button" data-act="nowf" data-f="l1">Ora</button></div><div class="time-row"><label class="f"><span>Rientro pausa</span><input type="time" name="l2" value="'+esc(p.l2||'')+'"></label><button class="b o s" type="button" data-act="nowf" data-f="l2">Ora</button></div></div>'
+ +'<p class="muted sm full" style="margin:0">Se non compili la pausa vale 45 minuti.</p>'
+ +'<label class="f"><span>Fascia mensa</span><select name="band">'+opt('','Abituale ('+TM(BAND[st.band])+'–'+TM(BAND[st.band]+45)+')',bandSel)+BAND.map(function(m,k){return opt(String(k),TM(m)+'–'+TM(m+45),bandSel)}).join('')+'</select></label>'
+ +'<label class="f chk"><input type="checkbox" name="shift"'+(d.shift?' checked':'')+'> Pausa spostata (riunione, corso, Enti esterni, audit)</label>'
+ +'<label class="f full"><span>Nota</span><textarea name="nota">'+esc(d.nota||'')+'</textarea></label></div></details>'
+ +'<div class="row two full"><button class="b o" type="button" data-act="dcancel">Annulla</button><button class="b" type="submit">Salva</button></div></form>';
+ if(r.needChoice||(d.cov&&r.dn<0)){var nn=-r.dn-r.uP;
+  h+='<div class="msg warn" style="margin-top:12px"><b>Ritardo da coprire: '+(r.needChoice?-r.dn-r.uP:nn)+' min</b>'+(r.uP?' (già usati '+r.uP+' min in più)':'')+'<div class="seg" style="margin-top:8px"><label><input type="radio" name="cov" value="extra" data-chg="cov"'+(d.cov==='extra'?' checked':'')+'><span>Usa minuti extra</span></label><label><input type="radio" name="cov" value="rec" data-chg="cov"'+(d.cov==='rec'?' checked':'')+'><span>Recupero nel mese</span></label></div><p class="sm" style="margin:8px 0 0">Gli extra si usano a blocchi da 15 min; l\'avanzo torna nei minuti in più.</p></div>'}
+ if(r.worked!=null){h+='<p class="muted sm" style="margin:12px 0 0">Timbrato '+HM(r.worked)+(r.flex?' · flessibilità '+r.flex+'/60 min · uscita minima '+TM(Math.min(1439,r.endTheo+r.flex)):'')+(r.paid||r.trH?' · computate '+HM(r.tot):'')+'</p>';
+  if(r.flex>60)h+=r.covered?'<div class="msg bad">Oltre 60 minuti e basket esaurito: il periodo ('+HM(r.flex)+') è coperto in ferie, poi permessi annui.</div>':'<div class="msg warn">Oltre 60 minuti: usati '+(r.flex-60)+' min del basket.</div>';
+  if(r.gap)h+='<div class="msg bad">Uscita anticipata di '+HM(r.gap)+' senza giustificativo: da coprire in ferie, poi permessi annui.</div>'}
+ if(r.flags.length)h+='<div class="msg warn">'+esc(r.flags.join(', '))+'.</div>';
+ var list=ents().filter(function(e){return TY[e.type]&&entMin(e,ds)||e.type==='str'&&e.date===ds||e.type==='tr'&&ds>=e.date&&ds<=e.end});
+ if(list.length)h+='<p class="sm" style="margin:12px 0 0"><b>Oggi segnato:</b> '+list.map(function(e){return TY[e.type]?esc(TY[e.type].l)+(e.from?' '+e.from+'–'+e.to:''):e.type==='str'?'Straordinario '+e.from+'–'+e.to:'Trasferta '+esc(e.dest)}).join(' · ')+'</p>';
+ h+='<div class="row" style="margin-top:12px;justify-content:space-between">'+(S().mode==='smart'?'<span></span>':'<button class="link" type="button" data-act="addabs">+ Aggiungi assenza</button>')+'<button class="link d" type="button" data-act="dclear">Cancella giornata</button></div></div></div>';
+ return h}
+function swSheet(a){
+ return '<div class="modal"><div class="sheet" role="dialog" aria-modal="true" aria-label="Smart working del mese"><div class="shd"><h3>Smart working · '+MESI[a[1]-1]+'</h3><button class="ic" type="button" data-act="dcancel" aria-label="Chiudi">'+ico('x')+'</button></div>'+(ui.dmsg?'<div class="msg warn">'+esc(ui.dmsg)+'</div>':'')
+ +'<form id="fSw" class="form"><div class="wk full">'+['Lun','Mar','Mer','Gio','Ven'].map(function(x,k){return '<label><input type="checkbox" name="w'+(k+1)+'"> '+x+'</label>'}).join('')+'</div><label class="f chk full"><input type="checkbox" name="over"> Sovrascrivi i giorni già compilati</label><div class="row two full"><button class="b o" type="button" data-act="dcancel">Annulla</button><button class="b" type="submit">Inserisci nel mese</button></div></form><p class="muted sm">I giorni scelti diventano smart working 08:00–16:45. Il piano va caricato in SAP almeno 10 giorni prima del mese.</p></div></div>'}
+
+/* --- Giustificativi --- */
+function newDraft(){return {type:'ferie',mode:'f',date:ui.date,end:'',from:'08:00',to:'10:00',rel:'c',note:'',doc:false,nascita:'',com:false,prot:'',cert:false}}
+function readDraft(){var f=document.getElementById('fAbs');if(!f)return;var g=function(n){var x=f.elements[n];return x?(x.type==='checkbox'?x.checked:x.value):undefined},d=Object.assign({},ui.draft||newDraft());['type','date','end','from','to','rel','note','nascita','prot'].forEach(function(n){var v=g(n);if(v!==undefined)d[n]=v});var m=f.querySelector('input[name=mode]:checked');if(m)d.mode=m.value;['doc','com','cert'].forEach(function(n){var v=g(n);if(v!==undefined)d[n]=v});ui.draft=d}
+function vGiust(){
+ var d=ui.draft||(ui.draft=newDraft()),td=TY[d.type],y=d.date.slice(0,4);
+ var mode=td.m==='b'?d.mode:td.m;if(mode!=='f'&&mode!=='p')mode='f';
+ var groups={};Object.keys(TY).forEach(function(k){(groups[TY[k].g]=groups[TY[k].g]||[]).push(k)});
+ var h='<div class="top"><h2>Assenze</h2></div>';
+ h+='<section class="card"><h3>'+(ui.editId?'Modifica giustificativo':'Nuovo giustificativo')+'</h3><form id="fAbs" class="form" autocomplete="off"><label class="f full"><span>Causale</span><select name="type" data-chg="draft">'+Object.keys(groups).map(function(g){return '<optgroup label="'+g+'">'+groups[g].map(function(k){return opt(k,TY[k].l,d.type)}).join('')+'</optgroup>'}).join('')+'</select></label>';
+ h+='<p class="muted sm full">'+esc(td.h)+'</p>';
+ if(td.m==='b')h+='<div class="f chk full"><label><input type="radio" name="mode" value="f" data-chg="draft"'+(mode==='f'?' checked':'')+'> Giornata intera</label><label><input type="radio" name="mode" value="p" data-chg="draft"'+(mode==='p'?' checked':'')+'> A ore</label></div>';
+ h+='<label class="f"><span>'+(mode==='f'?'Dal':'Data')+'</span><input type="date" name="date" value="'+esc(d.date)+'" required></label>';
+ if(mode==='f')h+='<label class="f"><span>Al (incluso)</span><input type="date" name="end" value="'+esc(d.end)+'"></label>';
+ else h+='<label class="f"><span>Dalle</span><input type="time" name="from" value="'+esc(d.from)+'" step="900"></label><label class="f"><span>Alle</span><input type="time" name="to" value="'+esc(d.to)+'" step="900"></label>';
+ if(d.type==='lutto')h+='<label class="f full"><span>Grado di parentela</span><select name="rel">'+Object.keys(LUTTO).map(function(k){return opt(k,LUTTO[k][0]+' ('+LUTTO[k][1]+' gg)',d.rel)}).join('')+'</select></label>';
+ if(d.type==='pat')h+='<label class="f"><span>Data di nascita del figlio</span><input type="date" name="nascita" value="'+esc(d.nascita)+'"></label>';
+ if(td.sick){h+='<label class="f chk full"><input type="checkbox" name="com"'+(d.com?' checked':'')+'> Comunicato a '+PHONE+' e al diretto superiore</label><label class="f"><span>Numero di protocollo / identificativo certificato</span><input name="prot" value="'+esc(d.prot)+'"></label><label class="f chk"><input type="checkbox" name="cert"'+(d.cert?' checked':'')+'> '+(d.type==='malattia'?'Certificato di idoneità (se rientro anticipato)':'Certificato definitivo di guarigione')+'</label>'}
+ else h+='<label class="f chk"><input type="checkbox" name="doc"'+(d.doc?' checked':'')+'> Certificazione consegnata</label>';
+ h+='<label class="f full"><span>Note</span><textarea name="note">'+esc(d.note)+'</textarea></label><div id="fMsg" class="full">'+(ui.msg?msgs(ui.msg):'')+'</div><div class="row full"><button class="b" type="submit">'+(ui.editId?'Salva modifiche':'Aggiungi')+'</button>'+(ui.editId?'<button class="b o" type="button" data-act="canc">Annulla</button>':'')+'</div></form>';
+ if(d.type==='rec'){var u=recUse(d.date.slice(0,7),ui.editId?ui.editId.slice(2):'');h+='<p class="muted sm">Nel mese: '+u.small+' su 3 permessi da 2 ore, '+u.big+' su 1 permesso da '+(S().quadro?'4':'3')+' ore. Il recupero viene calcolato in automatico nel riepilogo del mese.</p>'}
+ if(td.pool)h+='<p class="muted sm">Usate '+HM(poolUsed(d.type,y,ui.editId||''))+' su '+td.poolH+' h nell\'anno '+y+'.</p>';
+ h+='</section>';
+ var yy=ui.date.slice(0,4),L=ents().filter(function(e){return TY[e.type]&&e.date.slice(0,4)===yy}).sort(function(a,b){return a.date<b.date?1:-1});
+ h+='<section class="card"><h3>Registro '+yy+' <small>'+L.length+' voci</small></h3>';
+ h+=L.length?'<div class="sc"><table><thead><tr><th>Data</th><th>Causale</th><th class="n">Durata</th><th></th></tr></thead><tbody>'+L.map(function(e){return '<tr><td>'+esc(fmtD(e.date))+(e.end&&e.end!==e.date?' → '+esc(fmtD(e.end)):'')+'</td><td>'+esc(TY[e.type].l)+(e.from?'<br><small class="muted mono">'+e.from+'–'+e.to+'</small>':'')+(e.note?'<br><small class="muted">'+esc(e.note)+'</small>':'')+'</td><td class="n">'+HM(entTot(e))+'</td><td class="n"><button class="b o s" type="button" data-act="edit" data-id="'+e.k+'">Modifica</button> <button class="b d s" type="button" data-act="delE" data-id="'+e.k+'">Elimina</button></td></tr>'}).join('')+'</tbody></table></div>':'<p class="muted">Nessun giustificativo registrato.</p>';
+ return h+'</section>'}
+function submitAbs(){
+ readDraft();var d=ui.draft,td=TY[d.type],mode=td.m==='b'?d.mode:td.m;
+ var id=ui.editId||('e_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
+ var e={k:id,type:d.type,date:d.date,note:d.note,doc:d.doc};
+ if(mode==='p'){if(!d.from||!d.to){ui.msg=[{lv:'bad',t:'Compila orario di inizio e fine.'}];render();return}e.from=TM(qS(M(d.from)));e.to=TM(qE(M(d.to)))}else e.end=d.end||d.date;
+ if(d.type==='lutto')e.rel=d.rel;if(d.type==='pat')e.nascita=d.nascita;
+ if(td.sick){e.com=d.com;e.prot=d.prot;e.cert=d.cert;e.end=d.end||''}
+ var v=validate(e,id);
+ if(v.er.length){ui.msg=v.er.map(function(t){return {lv:'bad',t:t}});render();return}
+ put(e);ui.editId=null;ui.draft=newDraft();ui.msg=v.wa.map(function(t){return {lv:'warn',t:t}}).concat([{lv:'good',t:'Giustificativo salvato. Ricorda di inserirlo anche nel modulo SAP.'}]);render()}
+
+/* --- Straordinari / Banca ore --- */
+function vStr(){
+ var st=S(),ym=ui.month,banca=st.extra==='banca'&&st.lvl==='low',d=ui.strDraft||(ui.strDraft={date:today,from:'16:45',to:'17:45'});
+ var L=ents().filter(function(e){return e.type==='str'&&ymOf(e.date)===ym}).sort(function(a,b){return a.date<b.date?-1:1}),tot=0,fer=0;
+ L.forEach(function(e){var m=M(e.to)-M(e.from);tot+=m;if(isWork(e.date))fer+=m});
+ var cum=0;ents().forEach(function(e){if(e.type==='str'&&isWork(e.date))cum+=M(e.to)-M(e.from)});
+ var h='<div class="top"><h2>'+(banca?'Banca ore':'Straordinari')+'</h2>'+monthNav('month')+'</div><div class="tiles">';
+ h+=banca?tile('Accantonate nel mese',HM(fer),'maggiorazione 50%')+tile('Totale in banca ore',HM(cum),'registrate in questa pagina')+tile('Pagate come straordinario',HM(tot-fer),'giornate non feriali'):tile('Straordinari del mese',HM(tot),'feriali '+HM(fer));
+ h+='</div><section class="card"><h3>'+(banca?'Ore da accantonare':'Richiesta di straordinario')+' <small>livello: '+(st.lvl==='low'?'fino a B1':st.lvl)+'</small></h3><form id="fStr" class="form" autocomplete="off"><label class="f"><span>Data</span><input type="date" name="date" value="'+esc(d.date)+'" required></label><label class="f"><span>Inizio</span><input type="time" name="from" value="'+esc(d.from)+'"></label><label class="f"><span>Fine</span><input type="time" name="to" value="'+esc(d.to)+'"></label><div id="sMsg" class="full">'+(ui.msg?msgs(ui.msg):'')+'</div><div class="row full"><button class="b" type="submit">Registra</button></div></form>';
+ h+=banca?'<p class="muted sm">Banca ore: dal livello D1 a B1, per gli straordinari feriali. La scelta si comunica per iscritto all\'Ufficio Amministrazione del Personale nel mese di effettuazione e vale per tutte le ore del mese. Le ore non fruite nell\'anno sono pagate 24 mesi dopo la scadenza. Il recupero e la richiesta restano in SAP.</p>':'<p class="muted sm">Fino a B1: dal lunedì al venerdì dopo 8 ore ordinarie, durata minima 30 minuti. Da B2 ad A1: solo domenica o festività infrasettimanale. La richiesta va inserita in SAP prima di svolgere il lavoro.</p>';
+ h+='</section><section class="card"><h3>Registro del mese</h3>'+(L.length?'<table><tbody>'+L.map(function(e){return '<tr><td>'+esc(fmtD(e.date))+'</td><td class="n">'+e.from+'–'+e.to+'</td><td class="n">'+HM(M(e.to)-M(e.from))+'</td><td class="n"><button class="b d s" type="button" data-act="delE" data-id="'+e.k+'">Elimina</button></td></tr>'}).join('')+'</tbody></table>':'<p class="muted">Nessuna registrazione.</p>')+'</section>';
+ return h}
+function submitStr(){var f=document.getElementById('fStr').elements;var e={k:'e_'+Date.now().toString(36),type:'str',date:f.date.value,from:f.from.value,to:f.to.value};ui.strDraft={date:e.date,from:e.from,to:e.to};var v=validateStr(e);
+ if(v.er.length){ui.msg=v.er.map(function(t){return {lv:'bad',t:t}})}else{put(e);ui.msg=v.wa.map(function(t){return {lv:'warn',t:t}}).concat([{lv:'good',t:'Richiesta registrata.'}])}render()}
+
+/* --- Trasferte --- */
+function trCalc(e){
+ var days=diffD(e.date,e.end)+1,di=+e.diaria||0,sp=e.sp||[];
+ var sum=function(k,docOnly){return sp.filter(function(x){return x.k===k&&(!docOnly||x.d)}).reduce(function(a,x){return a+x.a},0)};
+ var forf=0,note=[];
+ if(e.rimb==='diaria')forf=days*di;
+ else if(e.rimb==='misto')forf=days*di*(e.estero?0.6:(+e.qp||60)/100)+sum('alloggio',1);
+ else forf=sum('vitto',1)+sum('alloggio',1);
+ var tras=sum('viaggio',1),tot=forf+tras,und=sp.filter(function(x){return !x.d&&(x.k==='viaggio'||x.k==='alloggio'||(x.k==='vitto'&&e.rimb==='lista'))}).length;
+ return {days:days,forf:forf,tras:tras,tot:tot,saldo:tot-(+e.ant||0),und:und}}
+function vTr(){
+ var d=ui.trDraft||(ui.trDraft={date:today,end:today,dest:'',estero:false,rimb:'diaria',mezzo:'treno',diaria:'',qp:'60',ant:'',pers:'1'});
+ var L=ents().filter(function(e){return e.type==='tr'}).sort(function(a,b){return a.date<b.date?1:-1});
+ var h='<div class="top"><h2>Trasferte</h2></div>';
+ h+='<section class="card"><h3>Nuova trasferta <small>fuori dal territorio comunale</small></h3><form id="fTr" class="form" autocomplete="off"><label class="f"><span>Destinazione</span><input name="dest" value="'+esc(d.dest)+'" required></label><label class="f"><span>Dal</span><input type="date" name="date" value="'+esc(d.date)+'" required></label><label class="f"><span>Al</span><input type="date" name="end" value="'+esc(d.end)+'" required></label>'
+ +'<label class="f"><span>Ambito</span><select name="estero">'+opt('0','Nazionale',d.estero?'1':'0')+opt('1','Estero',d.estero?'1':'0')+'</select></label>'
+ +'<label class="f"><span>Rimborso vitto e alloggio</span><select name="rimb">'+opt('diaria','Diaria forfettaria',d.rimb)+opt('misto','Misto: forfait pasti + alloggio a piè di lista',d.rimb)+opt('lista','A piè di lista',d.rimb)+'</select></label>'
+ +'<label class="f"><span>Mezzo</span><select name="mezzo">'+opt('treno','Treno',d.mezzo)+opt('aereo','Aereo',d.mezzo)+opt('nave','Nave',d.mezzo)+opt('noleggio','Auto a noleggio',d.mezzo)+opt('auto','Auto personale (eccezione)',d.mezzo)+'</select></label>'
+ +'<label class="f"><span>Persone sull\'auto a noleggio</span><input type="number" min="1" name="pers" value="'+esc(d.pers)+'"></label>'
+ +'<label class="f"><span>Diaria giornaliera (€)</span><input type="number" step="0.01" min="0" name="diaria" value="'+esc(d.diaria)+'" placeholder="importo vigente"></label>'
+ +'<label class="f"><span>Quota pasti in "misto" (%)</span><input type="number" min="0" max="100" name="qp" value="'+esc(d.qp)+'"></label>'
+ +'<label class="f"><span>Anticipo richiesto (€)</span><input type="number" step="0.01" min="0" name="ant" value="'+esc(d.ant)+'"></label><div id="tMsg" class="full">'+(ui.msg?msgs(ui.msg):'')+'</div><div class="row full"><button class="b" type="submit">Registra trasferta</button></div></form>';
+ h+='<p class="muted sm">Le diarie vengono aggiornate ogni sei mesi: inserisci l\'importo vigente. All\'estero la colazione è inclusa nel pernottamento (40% della diaria), i due pasti valgono il 30% ciascuno. Il tipo di rimborso vale per l\'intera trasferta. Dettagli nella Procedura 041-004.</p></section>';
+ h+=L.length?L.map(function(e){var c=trCalc(e),w=[];
+  if(e.mezzo==='auto')w.push('Auto personale: non prevista, serve esplicita autorizzazione motivata.');
+  if(e.mezzo==='noleggio'&&(+e.pers||1)<2)w.push('Il noleggio è consentito per almeno due persone (Quadro o impiegato).');
+  if(c.und)w.push(c.und+' spes'+(c.und>1?'e':'a')+' senza documento: non rimborsat'+(c.und>1?'e':'a')+'.');
+  var due=addD(e.end,5);
+  return '<section class="card"><h3>'+esc(e.dest)+' <small>'+esc(fmtD(e.date))+' → '+esc(fmtD(e.end))+' · '+c.days+' gg · '+(e.estero?'estero':'nazionale')+'</small></h3>'
+  +'<div class="row sm"><span class="pill">'+esc({diaria:'Diaria',misto:'Misto',lista:'Piè di lista'}[e.rimb])+'</span><span class="pill">'+esc(e.mezzo)+'</span>'+(e.nota?'<span class="pill good">Nota spese consegnata</span>':'<span class="pill '+(today>due?'bad':'warn')+'">Nota spese entro '+esc(fmtD(due))+'</span>')+'</div>'
+  +(e.estero&&+e.diaria?'<p class="muted sm">Ripartizione diaria estera: pernottamento '+fmtE(e.diaria*0.4)+', colazione inclusa · pranzo '+fmtE(e.diaria*0.3)+' · cena '+fmtE(e.diaria*0.3)+'.</p>':'')
+  +w.map(function(t){return '<div class="msg warn">'+esc(t)+'</div>'}).join('')
+  +'<table><tbody><tr><td>Vitto e alloggio</td><td class="n">'+fmtE(c.forf)+'</td></tr><tr><td>Trasporto documentato</td><td class="n">'+fmtE(c.tras)+'</td></tr><tr><td><b>Totale spettante</b></td><td class="n"><b>'+fmtE(c.tot)+'</b></td></tr><tr><td>Anticipo ricevuto</td><td class="n">'+fmtE(+e.ant||0)+'</td></tr><tr><td><b>'+(c.saldo>=0?'Da ricevere':'Da restituire all\'Ufficio Cassa')+'</b></td><td class="n"><b>'+fmtE(Math.abs(c.saldo))+'</b></td></tr></tbody></table>'
+  +'<h3 style="margin-top:12px">Spese</h3>'+((e.sp||[]).length?'<table><tbody>'+e.sp.map(function(x,i){return '<tr><td>'+esc({viaggio:'Viaggio',vitto:'Vitto',alloggio:'Alloggio',taxi:'Taxi',altro:'Altro'}[x.k])+(x.d?'':' <span class="pill warn">senza documento</span>')+((x.k==='taxi'||x.k==='altro')?' <small class="muted">non incluso nel totale</small>':'')+'</td><td class="n">'+fmtE(x.a)+'</td><td class="n"><button class="b d s" type="button" data-act="delSp" data-id="'+e.k+'" data-i="'+i+'" aria-label="Elimina spesa">×</button></td></tr>'}).join('')+'</tbody></table>':'<p class="muted sm">Nessuna spesa inserita.</p>')
+  +'<div class="row" style="margin-top:8px"><select id="sp-k-'+e.k+'" aria-label="Tipo spesa">'+opt('viaggio','Viaggio','')+opt('vitto','Vitto','')+opt('alloggio','Alloggio','')+opt('taxi','Taxi','')+opt('altro','Altro','')+'</select><input type="number" step="0.01" min="0" id="sp-a-'+e.k+'" placeholder="Importo €" aria-label="Importo" style="width:120px"><label class="f chk" style="flex:none;min-width:0"><input type="checkbox" id="sp-d-'+e.k+'" checked> Documento in originale</label><button class="b o s" type="button" data-act="addSp" data-id="'+e.k+'">Aggiungi spesa</button></div>'
+  +'<div class="row" style="margin-top:10px"><label class="f chk" style="flex:none"><input type="checkbox" data-chg="nota" data-id="'+e.k+'"'+(e.nota?' checked':'')+'> Nota spese firmata e consegnata</label><button class="b d s" type="button" data-act="delE" data-id="'+e.k+'">Elimina trasferta</button></div></section>'}).join(''):'<p class="muted">Nessuna trasferta registrata.</p>';
+ return h}
+function submitTr(){var f=document.getElementById('fTr').elements;var e={k:'e_'+Date.now().toString(36),type:'tr',dest:f.dest.value.trim(),date:f.date.value,end:f.end.value,estero:f.estero.value==='1',rimb:f.rimb.value,mezzo:f.mezzo.value,diaria:f.diaria.value,qp:f.qp.value,ant:f.ant.value,pers:f.pers.value,sp:[]};
+ ui.trDraft=Object.assign({},e);
+ if(!e.dest||!e.date||!e.end){ui.msg=[{lv:'bad',t:'Compila destinazione e date.'}]}else if(e.end<e.date){ui.msg=[{lv:'bad',t:'La data finale precede quella iniziale.'}]}
+ else{put(e);ui.trDraft=null;ui.msg=[{lv:'good',t:'Trasferta registrata. Inserisci anche il giustificativo di uscita e la richiesta in SAP.'}]}render()}
+
+/* --- Impostazioni --- */
+function vImp(){
+ var st=S();
+ var h='<div class="top"><h2>Altro</h2></div><section class="card"><h3>Profilo</h3><div class="form"><label class="f"><span>Nome</span><input data-chg="set" data-f="nome" value="'+esc(st.nome)+'"></label>'
+ +'<label class="f"><span>Livello</span><select data-chg="set" data-f="lvl">'+opt('low','Fino a B1 (da D1 a B1)',st.lvl)+opt('B2','B2',st.lvl)+opt('B3','B3',st.lvl)+opt('A1','A1',st.lvl)+'</select></label>'
+ +'<label class="f"><span>Ore oltre l\'orario</span><select data-chg="set" data-f="extra">'+opt('str','Straordinari',st.extra)+'<option value="banca"'+(st.extra==='banca'&&st.lvl==='low'?' selected':'')+(st.lvl!=='low'?' disabled':'')+'>Banca ore (solo D1–B1)</option></select></label>'
+ +'<label class="f chk"><input type="checkbox" data-chg="set" data-f="quadro"'+(st.quadro?' checked':'')+'> Qualifica di Quadro (permesso a recupero fino a 4 ore)</label>'
+ +'<label class="f"><span>Fascia mensa abituale</span><select data-chg="set" data-f="band">'+BAND.map(function(m,i){return opt(String(i),TM(m)+'–'+TM(m+45),String(st.band))}).join('')+'</select></label></div></section>';
+ h+='<section class="card"><h3>Norme in sintesi</h3><details><summary>Orario, flessibilità e recupero</summary><ul class="l"><li>Orario 8:00–16:45, mensa 45 minuti in una di quattro fasce.</li><li>Flessibilità in ingresso e al rientro dalla mensa: 60 minuti al giorno, più un basket di 20 minuti al mese.</li><li>Va recuperata dopo il normale orario, entro il mese; non si recupera nei giorni non lavorativi.</li><li>Se non recuperata o superata, la giornata è coperta in ferie e poi in permessi annui.</li><li>Orari di assenza arrotondati al quarto d\'ora: inizio per difetto, fine per eccesso.</li></ul></details>'
+ +'<details><summary>Malattia e infortunio</summary><ul class="l"><li>Malattia: telefona a '+PHONE+' e al superiore entro il primo giorno; protocollo del certificato entro due giorni.</li><li>Reperibilità per le visite fiscali: 10:00–12:00 e 17:00–19:00, tutti i giorni.</li><li>Infortunio: comunicalo subito al Responsabile; con assenza di almeno un giorno comunica il numero del certificato.</li></ul></details></section>';
+ h+='<section class="card"><h3>Dati</h3><p class="muted sm">'+(status==='account'?'Sincronizzato con Firebase come '+esc(fbUser&&fbUser.email||'')+': i dati sono visibili solo a te su tutti i dispositivi.':fbReady?'Non hai effettuato l\'accesso: i dati restano solo su questo browser. Accedi per sincronizzarli su tutti i dispositivi.':'Sincronizzazione non configurata: i dati restano solo su questo browser. Imposta FIREBASE_CONFIG in index.html (vedi README).')+'</p><div class="row" style="margin-bottom:12px">'+(fbReady?(fbUser?'<button class="b o s" type="button" data-act="logout">Esci</button>':'<button class="b s" type="button" data-act="login">Accedi con Google</button>'):'')+'</div><p class="hide">'+'</p><div class="row"><button class="b d s" type="button" data-act="reset">Azzera il mese</button><span class="muted sm">Cancella timbrature, smart working, assenze, straordinari e trasferte del mese aperto nella scheda Mese.</span></div></section>';
+ return h}
+
+var V={mese:vMese,giust:vGiust,str:vStr,tr:vTr,imp:vImp};
+function paintHead(){var md=S().mode==='smart'?'smart':'full',ms_=document.getElementById('modesw'),tt=document.getElementById('ttl');
+ if(ms_)ms_.innerHTML='<button type="button" data-act="mode" data-m="smart"'+(md==='smart'?' aria-pressed="true"':'')+'>Smart</button><button type="button" data-act="mode" data-m="full"'+(md==='full'?' aria-pressed="true"':'')+'>Completo</button>';
+ if(tt)tt.textContent='Timbrature Smart Pro';document.title=tt?tt.textContent:document.title;
+ var hm=document.getElementById('hmonth'),cl=document.getElementById('cloud');
+ if(hm){if(ui.view==='mese'){var a=ui.month.split('-').map(Number);hm.innerHTML='<div class="mpill"><button class="ib" type="button" data-act="mnav" data-k="month" data-n="-1" aria-label="Mese precedente">‹</button><b>'+MESI[a[1]-1]+' '+a[0]+'</b><button class="ib" type="button" data-act="mnav" data-k="month" data-n="1" aria-label="Mese successivo">›</button>'+(ui.month!==cur0()?'<button class="link" type="button" data-act="today">Oggi</button>':'')+'</div>'}else hm.innerHTML=''}
+ if(cl){cl.className='ic cloud'+(status==='account'?' ok':'');cl.title=status==='account'?'Dati salvati nel tuo account':'Solo su questo browser'}}
+function render(){if(!VIEWS().some(function(v){return v[0]===ui.view}))ui.view='mese';drawNav();paintHead();main.innerHTML=(V[ui.view]||vMese)();paintStat();tick()}
+function tick(){var c=document.getElementById('clock');if(c){var n=new Date();c.textContent=pad(n.getHours())+':'+pad(n.getMinutes())+':'+pad(n.getSeconds())}}
+setInterval(tick,1000);
+
+/* ===== report Excel ===== */
+var dl=null;
+function minsIn(e,ym){var a=ym.split('-').map(Number),n=new Date(a[0],a[1],0).getDate(),t=0;for(var i=1;i<=n;i++)t+=entMin(e,ym+'-'+pad(i));return t}
+function serial(ds){var a=ds.split('-').map(Number);return (Date.UTC(a[0],a[1]-1,a[2])-Date.UTC(1899,11,30))/864e5}
+function buildXlsx(ym){
+ var X=window.XLSX,st=S(),ms=monthStats(ym),a=ym.split('-').map(Number),n=new Date(a[0],a[1],0).getDate(),nm=MESI[a[1]-1]+' '+a[0];
+ var du=function(m){return {t:'n',v:m/1440,z:'[h]:mm'}},tm=function(t){return t?{t:'n',v:M(t)/1440,z:'hh:mm'}:{t:'s',v:''}};
+ var tx=function(s2){return {t:'s',v:String(s2==null?'':s2)}},nu=function(v,z){return {t:'n',v:v,z:z||'0'}},dt=function(ds){return {t:'n',v:serial(ds),z:'dd/mm/yyyy'}};
+ var lvlTxt={low:'Fino a B1 (D1-B1)',B2:'B2',B3:'B3',A1:'A1'}[st.lvl]+(st.quadro?' - Quadro':'');
+ var ab=function(t){return du(ms.ab[t]||0)};
+ var banca=st.extra==='banca'&&st.lvl==='low';
+ var R=[[tx('Report mensile presenze'),tx(nm)],[tx('Dipendente'),tx(st.nome)],[tx('Livello'),tx(lvlTxt)],[],
+ [tx('Voce'),tx('Valore'),tx('Nota')],
+ [tx('Ore timbrate'),du(ms.punch),tx('Giornate in sede, escluse trasferte')],
+ [tx('Ore permessi retribuiti'),du(ms.paid),tx('Visite, fisioterapia, lutto, congedo paternità e simili: computate come ore lavorate')],
+ [tx('Trasferte (giorni lavorativi)'),nu(ms.trD),tx('Ogni giorno computato 8 ore')],
+ [tx('Totale ore computate'),du(ms.tot),tx('')],
+ [],
+ [tx('Flessibilità usata'),nu(ms.flexFree+ms.basketUsed,'0'),tx('minuti; di cui basket '+ms.basketUsed+' su 20')],
+ [tx('Debito da recuperare'),du(ms.debt),tx('Flessibilità e permessi a recupero')],
+ [tx('Maggior presenza'),du(ms.credit),tx('Dopo il normale orario')],
+ [tx('Eccedenza non utilizzabile'),du(ms.surplus),tx('Non si crea monte ore')],
+ [tx('Da coprire in ferie/permessi annui'),du(ms.cover),tx('Da regolarizzare in SAP')],
+ [],
+ [tx('Ferie'),ab('ferie'),tx('')],[tx('Permessi annui retribuiti'),ab('par'),tx('')],[tx('Permessi a recupero'),ab('rec'),tx('')],
+ [tx('Malattia (giorni)'),nu(Math.round((ms.ab.malattia||0)/480)),tx('')],[tx('Infortunio (giorni)'),nu(Math.round((ms.ab.infortunio||0)/480)),tx('')],
+ [tx('Smart working (giorni)'),nu(ms.sw),tx('')],
+ [tx(banca?'Banca ore accantonata (feriali)':'Straordinari feriali'),du(ms.strFer),tx('')],
+ [tx('Straordinari totali'),du(ms.str),tx('')]];
+ if(st.lvl==='B2'||st.lvl==='B3')R.push([tx('Indennità sabato'),nu(ms.sabInd,'#,##0.00 "€"'),tx(HM(ms.sat)+' x 18,00 €')]);
+ var w1=X.utils.aoa_to_sheet(R);w1['!cols']=[{wch:36},{wch:18},{wch:70}];
+ // giornate
+ var H=['Data','Giorno','Entrata','Uscita pausa','Rientro pausa','Uscita','Ore timbrate','Permessi retribuiti','Trasferta','Totale ore','Flessibilità (min)','Maggior presenza','Causali','Smart working','Anomalie'];
+ var G=[H.map(tx)];
+ ms.days.forEach(function(r,i){var rw=i+2,cs=[];
+  if(r.hol)cs.push('Festivo');Object.keys(r.abs).forEach(function(t){cs.push(TY[t].l+' '+HM(r.abs[t]))});
+  ents().forEach(function(e){if(e.type==='tr'&&r.ds>=e.date&&r.ds<=e.end)cs.push('Trasferta '+e.dest);if(e.type==='str'&&e.date===r.ds)cs.push((banca&&r.work?'Banca ore ':'Straordinario ')+e.from+'-'+e.to)});
+  var gw=r.trH?0:(r.worked||0);
+  G.push([dt(r.ds),tx(GG[r.w]),tm(r.p.in),tm(r.p.l1),tm(r.p.l2),tm(r.p.out),{t:'n',v:gw/1440,z:'[h]:mm'},du(r.paid),du(r.trH),{t:'n',f:'G'+rw+'+H'+rw+'+I'+rw,v:r.tot/1440,z:'[h]:mm'},nu(r.flex),du(r.credit),tx(cs.join('; ')),tx(r.sw?'Sì':''),tx(r.flags.join(', ')+(r.gap?' Uscita anticipata '+HM(r.gap):''))])});
+ var last=n+1,sum=function(c,v,z){return {t:'n',f:'SUM('+c+'2:'+c+last+')',v:v,z:z}};
+ var tg=0,tp=0,tt=0,tc=0,tf=0;ms.days.forEach(function(r){tg+=r.trH?0:(r.worked||0);tp+=r.paid;tt+=r.trH;tc+=r.credit;tf+=r.flex});
+ G.push([tx('Totali'),tx(''),tx(''),tx(''),tx(''),tx(''),sum('G',tg/1440,'[h]:mm'),sum('H',tp/1440,'[h]:mm'),sum('I',tt/1440,'[h]:mm'),sum('J',ms.tot/1440,'[h]:mm'),sum('K',tf,'0'),sum('L',tc/1440,'[h]:mm')]);
+ var w2=X.utils.aoa_to_sheet(G);w2['!cols']=[{wch:12},{wch:11},{wch:9},{wch:12},{wch:12},{wch:9},{wch:12},{wch:17},{wch:10},{wch:11},{wch:15},{wch:16},{wch:48},{wch:13},{wch:34}];w2['!freeze']={xSplit:0,ySplit:1};
+ // giustificativi
+ var A=[['Dal','Al','Causale','Dalle','Alle','Durata nel mese','Comunicato','Protocollo','Certificazione','Note','Inserito in SAP'].map(tx)];
+ ents().filter(function(e){return TY[e.type]&&ymOf(e.date)<=ym&&ymOf(e.end||e.date)>=ym}).sort(function(x,y){return x.date<y.date?-1:1}).forEach(function(e){var sk=TY[e.type].sick;
+  A.push([dt(e.date),e.end&&!e.from?dt(e.end):tx(''),tx(TY[e.type].l),tm(e.from),tm(e.to),du(minsIn(e,ym)),tx(sk?(e.com?'Sì':'No'):''),tx(sk?(e.prot||''):''),tx(sk?(e.cert?'Sì':'No'):(e.doc?'Consegnata':'')),tx(e.note),tx('')])});
+ var w3=X.utils.aoa_to_sheet(A);w3['!cols']=[{wch:12},{wch:12},{wch:44},{wch:9},{wch:9},{wch:15},{wch:12},{wch:20},{wch:15},{wch:36},{wch:14}];
+ // straordinari
+ var B=[['Data','Giorno','Dalle','Alle','Durata','Trattamento'].map(tx)];
+ ents().filter(function(e){return e.type==='str'&&ymOf(e.date)===ym}).sort(function(x,y){return x.date<y.date?-1:1}).forEach(function(e){B.push([dt(e.date),tx(GG[wd(e.date)]),tm(e.from),tm(e.to),du(M(e.to)-M(e.from)),tx(banca&&isWork(e.date)?'Banca ore':'Straordinario')])});
+ var w4=X.utils.aoa_to_sheet(B);w4['!cols']=[{wch:12},{wch:11},{wch:9},{wch:9},{wch:10},{wch:16}];
+ // trasferte
+ var T=[['Destinazione','Dal','Al','Giorni','Ambito','Rimborso','Mezzo','Totale spettante','Anticipo','Saldo','Nota spese consegnata'].map(tx)];
+ ents().filter(function(e){return e.type==='tr'&&ymOf(e.date)<=ym&&ymOf(e.end)>=ym}).sort(function(x,y){return x.date<y.date?-1:1}).forEach(function(e){var c=trCalc(e),eu='#,##0.00 "€"';
+  T.push([tx(e.dest),dt(e.date),dt(e.end),nu(c.days),tx(e.estero?'Estero':'Nazionale'),tx({diaria:'Diaria',misto:'Misto',lista:'Piè di lista'}[e.rimb]),tx(e.mezzo),nu(c.tot,eu),nu(+e.ant||0,eu),nu(c.saldo,eu),tx(e.nota?'Sì':'No')])});
+ var w5=X.utils.aoa_to_sheet(T);w5['!cols']=[{wch:22},{wch:12},{wch:12},{wch:8},{wch:12},{wch:12},{wch:12},{wch:16},{wch:12},{wch:12},{wch:20}];
+ var wb=X.utils.book_new();
+ X.utils.book_append_sheet(wb,w1,'Riepilogo');X.utils.book_append_sheet(wb,w2,'Giornate');X.utils.book_append_sheet(wb,w3,'Giustificativi');X.utils.book_append_sheet(wb,w4,banca?'Banca ore':'Straordinari');X.utils.book_append_sheet(wb,w5,'Trasferte');
+ return wb}
+function exportXlsx(btn){
+ var lab='Report Excel';
+ if(!window.XLSX){btn.textContent='Libreria Excel non caricata';return}
+ if(!dl){btn.textContent='Download non disponibile qui';return}
+ try{var wb=buildXlsx(ui.month),out=window.XLSX.write(wb,{bookType:'xlsx',type:'array'});
+  dl.save({filename:'Report presenze '+ui.month+'.xlsx',data:new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}).then(function(){btn.textContent='Report salvato'},function(e){btn.textContent=(e&&e.code==='declined')?'Salvataggio annullato':'Salvataggio non riuscito'})}
+ catch(x){btn.textContent='Errore nella creazione del file'}
+ setTimeout(function(){if(btn.isConnected)btn.textContent=lab},3500)}
+/* Download diretto dal browser (GitHub Pages) */
+dl={save:function(o){return new Promise(function(res){var b=o.data instanceof Blob?o.data:new Blob([o.data],{type:'text/csv;charset=utf-8'});var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=o.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);res()})}};
+
+/* ===== eventi ===== */
+function flash(btn,txt,lab){btn.textContent=txt;setTimeout(function(){if(btn.isConnected)btn.textContent=lab},3200)}
+function readDay(){var f=document.getElementById('fDay');if(!f)return null;var g=function(n){return f.elements[n]};return {type:g('type').value,in:g('in').value,l1:g('l1').value,l2:g('l2').value,out:g('out').value,nota:g('nota').value,band:g('band').value,shift:g('shift').checked}}
+function saveDay(ds,v){dayUp(ds,function(d){var p={};['in','l1','l2','out'].forEach(function(k){if(v[k])p[k]=v[k]});if(v.type==='sw'){if(!p.in)p.in='08:00';if(!p.out)p.out='16:45'}d.p=p;d.sw=v.type==='sw';if(d.sw)d.swAt=d.swAt||today;else delete d.swAt;d.nota=v.nota||'';d.shift=!!v.shift;if(v.band!==''&&v.band!=null)d.band=+v.band;else delete d.band})}
+function exportCsv(btn){
+ var lab='CSV del mese';if(!dl){btn.textContent='Download non disponibile qui';setTimeout(function(){btn.textContent=lab},3200);return}
+ var ms=monthStats(ui.month),q=function(x){x=String(x==null?'':x);return /[;"\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+ var rows=[['Data','Giorno','Tipo','Entrata','Uscita pausa','Rientro pausa','Uscita','Minuti timbrati','Flessibilità (min)','Maggior presenza (min)','Permessi retribuiti (min)','Causali','Nota']];
+ ms.days.forEach(function(r){var cs=[];if(r.hol)cs.push('Festivo');Object.keys(r.abs).forEach(function(t){cs.push(TY[t].l+' '+HM(r.abs[t]))});if(r.tr)cs.push('Trasferta');var d=dayRec(r.ds);
+  rows.push([r.ds,GG[r.w],r.sw?'Smart working':(r.p.in?'Ufficio':''),r.p.in||'',r.p.l1||'',r.p.l2||'',r.p.out||'',r.worked==null?'':r.worked,r.flex||'',r.credit||'',r.paid||'',cs.join('; '),d.nota||''])});
+ var csv='﻿'+rows.map(function(x){return x.map(q).join(';')}).join('\r\n');
+ dl.save({filename:'Smart Pro '+ui.month+'.csv',data:csv}).then(function(){flash(btn,'CSV salvato',lab)},function(e){flash(btn,(e&&e.code==='declined')?'Salvataggio annullato':'Salvataggio non riuscito',lab)})}
+document.addEventListener('click',function(ev){
+ if(ev.target.classList&&ev.target.classList.contains('modal')){closeModals();return}
+ var vb=ev.target.closest('[data-view]');if(vb){go(vb.dataset.view);return}
+ var b=ev.target.closest('[data-act]');if(!b)return;var a=b.dataset.act;
+ if(a==='mnav'){var k=b.dataset.k,x=ui[k].split('-').map(Number),d=new Date(x[0],x[1]-1+ +b.dataset.n,1);ui[k]=d.getFullYear()+'-'+pad(d.getMonth()+1);ui.dmsg=null;render()}
+ else if(a==='today'){ui.month=cur0();ui.date=today;ui.dmsg=null;render()}
+ else if(a==='selday'){ui.date=b.dataset.ds;ui.dmsg=null;ui.open=true;render()}
+ else if(a==='swopen'){ui.view='mese';ui.dmsg=null;ui.open=false;ui.openSw=true;render();window.scrollTo(0,0)}
+ else if(a==='mode'){saveS({mode:b.dataset.m});ui.view='mese';ui.open=false;ui.openSw=false;ui.dmsg=null;render()}
+ else if(a==='cloud'){if(fbReady&&!fbUser)fbLogin();else go('imp')}
+ else if(a==='login'){if(window.fbLogin)fbLogin()}
+ else if(a==='logout'){if(window.fbLogout)fbLogout()}
+ else if(a==='theme'){var th=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';document.documentElement.setAttribute('data-theme',th);try{localStorage.setItem('tc_theme',th)}catch(e){}}
+ else if(a==='reset'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Conferma azzeramento';setTimeout(function(){b.dataset.armed='';if(b.isConnected)b.textContent='Azzera il mese'},3500);return}Object.keys(mem).forEach(function(k){var e=mem[k];if(k.indexOf('day_'+ui.month)===0||(k.indexOf('e_')===0&&e&&e.date&&e.date.slice(0,7)===ui.month))del(k)});ui.dmsg='Mese azzerato: timbrature, smart working, assenze, straordinari e trasferte.';render()}
+ else if(a==='nowf'){var n=new Date(),f=document.getElementById('fDay');if(!f)return;f.elements[b.dataset.f].value=pad(n.getHours())+':'+pad(n.getMinutes());saveDay(ui.date,readDay());ui.dmsg='Salvato.';render()}
+ else if(a==='calc8'){var f2=document.getElementById('fDay'),i1=M(f2.elements['in'].value);if(i1==null){ui.dmsg=null;f2.elements['in'].focus();return}var l1=M(f2.elements.l1.value),l2=M(f2.elements.l2.value),lun=(l1!=null&&l2!=null&&l2>l1)?l2-l1:45;f2.elements.out.value=TM(Math.min(1439,i1+480+lun))}
+ else if(a==='dclear'){del('day_'+ui.date);ui.open=false;ui.dmsg='Giornata cancellata.';render()}
+ else if(a==='dcancel'){closeModals()}
+ else if(a==='addabs'){ui.open=false;ui.draft=newDraft();ui.draft.date=ui.date;ui.editId=null;ui.msg=null;go('giust')}
+ else if(a==='edit'){var e=mem[b.dataset.id];if(!e)return;ui.editId=e.k;ui.draft=Object.assign(newDraft(),e,{mode:e.from?'p':'f',end:e.end||'',from:e.from||'08:00',to:e.to||'10:00',doc:!!e.doc});ui.msg=null;render();window.scrollTo(0,0)}
+ else if(a==='canc'){ui.editId=null;ui.draft=newDraft();ui.msg=null;render()}
+ else if(a==='delE'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Conferma';setTimeout(function(){b.dataset.armed='';if(b.isConnected)b.textContent='Elimina'},3000);return}del(b.dataset.id);if(ui.editId===b.dataset.id)ui.editId=null;render()}
+ else if(a==='addSp'){var id=b.dataset.id,e2=mem[id],am=parseFloat(document.getElementById('sp-a-'+id).value);if(!e2||!(am>0))return;var c=JSON.parse(JSON.stringify(e2));c.sp=(c.sp||[]).concat([{k:document.getElementById('sp-k-'+id).value,a:am,d:document.getElementById('sp-d-'+id).checked}]);put(c);render()}
+ else if(a==='delSp'){var e3=mem[b.dataset.id];if(!e3)return;var c2=JSON.parse(JSON.stringify(e3));c2.sp.splice(+b.dataset.i,1);put(c2);render()}
+ else if(a==='xlsx'){exportXlsx(b)}
+ else if(a==='csv'){exportCsv(b)}
+});
+document.addEventListener('change',function(ev){
+ var t=ev.target,c=t.dataset&&t.dataset.chg;if(!c)return;
+ if(c==='dtype'){var f=document.getElementById('fDay');if(t.value==='sw'&&t.checked){f.elements['in'].value=f.elements['in'].value||'08:00';f.elements.out.value=f.elements.out.value||'16:45';f.elements.l1.value='';f.elements.l2.value=''}}
+ else if(c==='cov'){var rd=readDay();if(rd)saveDay(ui.date,rd);dayUp(ui.date,function(d){d.cov=t.value});ui.dmsg=null;render()}
+ else if(c==='draft'){readDraft();ui.msg=null;render()}
+ else if(c==='nota'){var e=mem[t.dataset.id];if(e){var cp=JSON.parse(JSON.stringify(e));cp.nota=t.checked;put(cp);render()}}
+ else if(c==='set'){var p={},f2=t.dataset.f;if(f2==='lvl'&&t.value!=='low')p.extra='str';p[f2]=t.type==='checkbox'?t.checked:(f2==='band'?+t.value:t.value);saveS(p);render()}
+});
+document.addEventListener('submit',function(ev){ev.preventDefault();var id=ev.target.id;
+ if(id==='fAbs')submitAbs();else if(id==='fStr')submitStr();else if(id==='fTr')submitTr();
+ else if(id==='fDay'){saveDay(ui.date,readDay());ui.open=false;ui.dmsg=null;render()}
+ else if(id==='fSw'){var f=ev.target.elements,sel=[];for(var k=1;k<=5;k++)if(f['w'+k].checked)sel.push(k);var n=0,end=new Date(+ui.month.slice(0,4),+ui.month.slice(5),0).getDate();
+  if(!sel.length){ui.dmsg='Scegli almeno un giorno della settimana.';render();return}
+  for(var i=1;i<=end;i++){var ds=ui.month+'-'+pad(i);if(!isWork(ds)||sel.indexOf(wd(ds))<0)continue;var d=dayRec(ds),busy=(d.p&&(d.p.in||d.p.out))||d.sw;if(busy&&!f.over.checked)continue;dayUp(ds,function(x){x.p={in:'08:00',out:'16:45'};x.sw=true;x.swAt=today});n++}
+  ui.openSw=false;ui.dmsg=n+' giorn'+(n===1?'o':'i')+' di smart working inseriti.';render()}});
+document.addEventListener('click',function(ev){var m=document.getElementById('menu');if(m&&m.open&&!ev.target.closest('#menu'))m.open=false});
+document.addEventListener('keydown',function(ev){var t=ev.target;if(ev.key==='Escape'&&(ui.open||ui.openSw)){closeModals();return}if(ui.open||ui.openSw)return;if(/INPUT|SELECT|TEXTAREA/.test(t.tagName)||ev.ctrlKey||ev.metaKey||ev.altKey||ui.view!=='mese')return;
+ if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){var x=ui.month.split('-').map(Number),d=new Date(x[0],x[1]-1+(ev.key==='ArrowRight'?1:-1),1);ui.month=d.getFullYear()+'-'+pad(d.getMonth()+1);ui.dmsg=null;render();ev.preventDefault()}
+ else if(ev.key==='t'||ev.key==='T'){ui.month=cur0();ui.date=today;ui.dmsg=null;render()}});
+window.addEventListener('hashchange',function(){var v=location.hash.slice(1);if(V[v]&&v!==ui.view){ui.view=v;ui.msg=null;render()}});
+
+/* ===== avvio ===== */
+lsLoad();ui.draft=newDraft();
+(function(){var v=location.hash.slice(1);if(V[v])ui.view=v})();
+render();
+(function(){
+ var ok=window.firebase&&FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.apiKey.indexOf('INCOLLA')<0;
+ if(!ok)return;
+ try{
+  firebase.initializeApp(FIREBASE_CONFIG);var auth=firebase.auth(),db=firebase.firestore(),unsub=null;fbReady=true;
+  window.fbLogin=function(){return auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){status='accesso non riuscito ('+(e&&e.code||'errore')+')';paintStat();render()})};
+  window.fbLogout=function(){return auth.signOut()};
+  auth.onAuthStateChanged(function(u){
+   if(unsub){unsub();unsub=null}
+   fbUser=u||null;
+   if(!u){col=null;status='browser';Object.keys(mem).forEach(function(k){delete mem[k]});lsLoad();render();return}
+   var c=db.collection('users').doc(u.uid).collection('items'),first=true;
+   unsub=c.onSnapshot(function(snap){
+    var next={};snap.docs.forEach(function(d){var v=d.data();if(v&&v.k)next[v.k]=v});
+    if(first&&!Object.keys(next).length&&Object.keys(mem).length&&!(snap.metadata&&snap.metadata.fromCache)){Object.keys(mem).forEach(function(k){c.doc(k).set(mem[k]).catch(function(){})});next=Object.assign({},mem)}
+    first=false;Object.keys(mem).forEach(function(k){delete mem[k]});Object.keys(next).forEach(function(k){mem[k]=next[k]});
+    col=c;status='account';var ae=document.activeElement;if(ae&&main.contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)){paintStat();drawNav()}else render()},
+    function(){status='errore di sincronizzazione (controlla le regole di Firestore)';paintStat()});
+  });
+ }catch(e){status='Firebase non configurato correttamente'}
+})();
+})();
+</script>
+</body>
+</html>
