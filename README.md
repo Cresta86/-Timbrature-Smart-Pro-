@@ -4,7 +4,7 @@ Gestione personale delle presenze in una sola pagina HTML (nessuna build).
 
 - **Modello Smart**: timbrature, flessibilità e basket, minuti in più/extra/mancanti, smart working del mese.
 - **Modello Completo**: in più assenze e permessi, straordinari o banca ore, trasferte con note spese.
-- Export CSV e report Excel del mese. Tema scuro/chiaro.
+- Export CSV, report Excel del mese e manuale d'uso in Word. Tema scuro/chiaro.
 - Sincronizzazione tra dispositivi con Firebase (Firestore + accesso Google). Senza Firebase i dati restano nel browser.
 
 I permessi vanno comunque gestiti in SAP: questa pagina è solo un aiuto personale.
