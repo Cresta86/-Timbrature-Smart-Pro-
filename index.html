@@ -192,6 +192,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--page)
 
 @media (max-width:720px){.bar-in{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'b h' 's s' 'm m'}.modesw{justify-self:start}.hact{flex-wrap:nowrap}}
 .rec .rl{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.rec .rl small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.rec .rl b{white-space:nowrap}.rec .rl.bad b{color:#f87171}.rec .rl.good b{color:var(--accent)}.rec .rl.keep{border-bottom:0;padding-bottom:0}
+.st.k .o{color:var(--warn);font-weight:700}
+.st.k .o{color:var(--warn);font-weight:700}
 </style>
 </head>
 <body>
@@ -247,7 +249,7 @@ function lsLoad(){try{var j=JSON.parse(localStorage.getItem(LS)||'{}');for(var k
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify(mem))}catch(e){}}
 function put(o){mem[o.k]=o;if(col){col.doc(o.k).set(o).catch(function(){status='errore di salvataggio';paintStat()})}else lsSave()}
 function del(k){delete mem[k];if(col){col.doc(k).delete().catch(function(){})}else lsSave()}
-function paintStat(){var s=document.getElementById('foot');if(s)s.innerHTML='<span>Sincronizzazione: '+esc(status==='account'?'dati salvati nel tuo account':status==='browser'?'solo su questo browser, nessuna sincronizzazione':status)+'</span><span>Versione 2026.12.15.8 · '+(status==='account'?'cloud':'locale')+'</span>'}
+function paintStat(){var s=document.getElementById('foot');if(s)s.innerHTML='<span>Sincronizzazione: '+esc(status==='account'?'dati salvati nel tuo account':status==='browser'?'solo su questo browser, nessuna sincronizzazione':status)+'</span><span>Versione 2026.12.15.9 · '+(status==='account'?'cloud':'locale')+'</span>'}
 var DEF={nome:'',lvl:'low',quadro:false,band:1,extra:'str',mode:'full'};
 function S(){return Object.assign({},DEF,mem.settings||{})}
 function saveS(p){var s=Object.assign({},S(),p);s.k='settings';put(s)}
@@ -335,6 +337,13 @@ function monthStats(ym){
      else{if(ch!=='rec')r.needChoice=true}}
     if(n>0){debt+=n;r.dBt=n}}}
  });
+  /* Giorni in cui hai scelto i minuti extra: i minuti guadagnati dopo coprono il debito rimasto. */
+  o.days.forEach(function(r){
+   if(r.dBt>0&&dayRec(r.ds).cov==='extra'){
+    var n=r.dBt,u=Math.min(piu,n);piu-=u;n-=u;r.uP+=u;
+    if(n>0&&ext>0){var need=Math.ceil(n/15)*15,take=Math.min(need,ext);ext-=take;var cv=Math.min(n,take);n-=cv;r.uE+=cv;if(take>cv)piu+=take-cv}
+    debt-=(r.dBt-n);r.dBt=n}
+  });
  o.piu=piu;o.ext=ext;o.short=debt;o.surplus=piu+ext;o.cover=o.covDay+o.gap+o.short;o.basketLeft=basket;
  o.sabInd=(st.lvl==='B2'||st.lvl==='B3')?Math.round(o.sat/60*18*100)/100:0;
  return o}
@@ -458,7 +467,7 @@ function vMese(){
   var stt='';
   if(open)stt='<span class="st o">Giornata aperta · uscita da inserire</span>';
   else if(r.needChoice)stt='<span class="st o">Ritardo '+(-r.dn-r.uP)+' min · scegli come coprire</span>';
-  else if(r.worked!=null&&(r.uP||r.uE||r.dBt||r.rp)&&r.dn<0)stt='<span class="st '+(r.dBt?'m':'k')+'">'+(r.uP?'−'+r.uP+' dai min in più<br>':'')+(r.uE?'−'+r.uE+' dai min extra<br>':'')+(r.dBt?'−'+r.dBt+' da recuperare':'')+'</span>';
+  else if(r.worked!=null&&(r.uP||r.uE||r.dBt||r.rp)&&r.dn<0)stt='<span class="st k">'+(r.uP?'Usati '+r.uP+' min in più<br>':'')+(r.uE?'Usati '+r.uE+' min extra<br>':'')+(r.dBt?'<span class="o">Da recuperare '+r.dBt+' min</span>':'')+'</span>';
   else if(r.worked!=null&&r.rp&&r.dn>0)stt='<span class="st p">Recuperati '+r.rp+' min'+(r.dn>r.rp?'<br>+'+(r.dn-r.rp)+' min':'')+'</span>';
   else if(r.worked!=null){if(bal>0)stt='<span class="st p">'+(bal>=15?'Extra: +'+Math.floor(bal/15)*15+' min'+(bal%15?'<br>+'+bal%15+' min':''):'+'+bal+' min')+'</span>';else if(bal<0)stt='<span class="st m">−'+Math.abs(bal)+' min</span>';else stt='<span class="st k">Orario completo</span>'}
   h+='<button type="button" class="day'+(r.work?'':' wk')+(r.sw?' sw':((inn||out)?' uf':''))+(open?' open':'')+(r.ds===today?' today':'')+'" data-act="selday" data-ds="'+r.ds+'" aria-label="'+esc(fmtD(r.ds))+'"><span class="t2"><span class="n">'+(i+1)+'</span>'+(r.ds===today?'<span class="oggi">Oggi</span>':'')+'</span>'+lab+(c?'<span class="c">'+c+'</span>':'')+det+stt+(bal!==null?'<span class="bal '+(bal>0?'p':bal<0?'m':'')+'">'+sg(bal)+'</span>':'')+'</button>'});
@@ -529,6 +538,7 @@ function recCard(ms){
   var cov=left-m2.short;
   h+='<div class="msg warn" style="margin-top:12px"><b>Ci sono '+HM(left)+' ancora da coprire.</b> Decidi tu come:<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="b" type="button" data-act="covall" data-v="extra">Copri con i minuti extra</button><button class="b o" type="button" data-act="covall" data-v="rec">Lascia da recuperare nel mese</button></div>'
    +'<p class="sm" style="margin:8px 0 0">'+(ms.ext?'Usando i minuti extra ('+ms.ext+' min disponibili, a blocchi da 15) copri '+HM(cov)+' e restano '+HM(m2.short)+' da recuperare; l\'eventuale avanzo del blocco torna nei minuti in più.':'Non hai minuti extra da usare: la differenza va recuperata lavorando oltre le 16:45 entro fine mese.')+'</p></div>'}
+ else if(left&&rows.some(function(r){return r.dBt>0&&dayRec(r.ds).cov==='extra'}))h+='<p class="muted sm" style="margin:12px 0 0">Per i giorni in cui hai scelto i minuti extra, i nuovi blocchi da 15 che guadagni coprono da soli il debito rimasto. Per fermarti, nel giorno scegli «Recupero nel mese».</p>';
  else if(ms.ext||ms.piu)h+='<p class="muted sm" style="margin:12px 0 0">I minuti in più si usano da soli per coprire i ritardi. I minuti extra, invece, li usi solo se lo decidi tu.</p>';
  h+='<details style="margin-top:10px"><summary>Come funziona</summary><ul class="l"><li>Un permesso a recupero o un ritardo creano un debito da recuperare nello stesso mese.</li><li>Ogni giorno in cui lavori oltre le 16:45, il debito di quel giorno scende.</li><li>Se un giorno resta scoperto, si usano prima i minuti in più messi da parte.</li><li>I minuti extra (blocchi da 15) restano da parte finché non premi <b>Copri con i minuti extra</b>.</li><li>Quello che non copri entro fine mese passa a ferie o permessi annui.</li></ul></details></section>';
  return h}
