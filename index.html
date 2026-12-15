@@ -104,6 +104,8 @@ h1,h2,h3{font-family:var(--head)}
 .cloud{cursor:pointer}.hide{display:none}.cloud i{position:absolute;right:6px;bottom:7px;width:8px;height:8px;border-radius:50%;background:var(--muted);border:2px solid #0b1a38}.cloud.ok i{background:#34d399}
 .menu summary{display:flex;align-items:center;gap:8px;padding:0 16px;height:42px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-weight:700;font-size:14px}
 .menu .pop{background:var(--surface);border-radius:16px}
+.tbtn{display:flex;align-items:center;gap:8px;padding:0 16px;height:42px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:inherit;font:inherit;font-weight:700;font-size:14px;cursor:pointer}.tbtn:hover{background:var(--accent-soft)}
+@media (max-width:1580px){.menu summary .tx,.tbtn .tx{display:none}.menu summary,.tbtn{width:42px;padding:0;justify-content:center}}
 .cta{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:14px;box-sizing:border-box;font:800 14px var(--sans);background:linear-gradient(135deg,#34e0c4,#22c8e8);color:#04211d;box-shadow:0 6px 16px rgba(0,0,0,.28)}.cta:hover{filter:brightness(1.06)}
 .cta:focus-visible,.ic:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tabs{background:var(--glass);border-color:var(--line)}
@@ -183,11 +185,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--page)
  .brand{grid-area:b;min-width:0}.brand>div,.cloud{display:none}.brand b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.logo{width:34px;height:34px}
  .hact{grid-area:h}.modesw{grid-area:s}.hmonth{grid-area:m;width:auto;min-width:0}
  .mpill{padding:3px;gap:2px}.mpill b{font-size:15px;min-width:0}.mpill .ib{width:30px;height:30px}.modesw{justify-self:start}.modesw button{padding:6px 11px}
- .tx{display:none}.cta,.menu summary{width:42px;padding:0;justify-content:center}
+ .tx{display:none}.cta,.menu summary,.tbtn{width:42px;padding:0;justify-content:center}
  .kpis4{gap:8px}.kpi{padding:12px 14px;border-radius:16px}.kpi b{font-size:21px;margin:8px 0 2px}.kpi small{font-size:12.5px}.kpi .ico{width:26px;height:26px;border-radius:8px}.kpi .hd{font-size:12.5px;gap:8px}.kpi::after{display:none}
 }
 
 
+@media (max-width:720px){.bar-in{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'b h' 's s' 'm m'}.modesw{justify-self:start}.hact{flex-wrap:nowrap}}
 </style>
 </head>
 <body>
@@ -197,7 +200,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--page)
 <div class="modesw" id="modesw" role="group" aria-label="Modello"></div>
 <div class="hact"><button type="button" class="ic cloud" id="cloud" data-act="cloud" aria-label="Sincronizzazione"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg><i></i></button>
 <button class="ic" type="button" data-act="theme" aria-label="Cambia tema"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
-<details class="menu" id="menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span class="tx">Esporta</span></summary><div class="pop"><button type="button" data-act="csv">CSV del mese</button><button type="button" data-act="xlsx">Report Excel</button><button type="button" data-act="imp">Importa da SAP</button><button type="button" data-act="manual">Manuale Word</button></div></details>
+<details class="menu" id="menu"><summary><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span class="tx">Esporta</span></summary><div class="pop"><button type="button" data-act="csv">CSV del mese</button><button type="button" data-act="xlsx">Report Excel</button></div></details><button class="tbtn" type="button" data-act="imp" aria-label="Importa da SAP" title="Importa da SAP"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V9M7 13l5-5 5 5M5 4h14"/></svg><span class="tx">Importa</span></button><button class="tbtn" type="button" data-act="manual" aria-label="Manuale Word" title="Manuale Word"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4zM5 16a4 4 0 0 1 4-4h10"/></svg><span class="tx">Manuale</span></button>
 <button class="cta" type="button" data-act="swopen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span class="tx">Smart del mese</span></button></div>
 </div></header>
 <div class="app">
@@ -243,7 +246,7 @@ function lsLoad(){try{var j=JSON.parse(localStorage.getItem(LS)||'{}');for(var k
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify(mem))}catch(e){}}
 function put(o){mem[o.k]=o;if(col){col.doc(o.k).set(o).catch(function(){status='errore di salvataggio';paintStat()})}else lsSave()}
 function del(k){delete mem[k];if(col){col.doc(k).delete().catch(function(){})}else lsSave()}
-function paintStat(){var s=document.getElementById('foot');if(s)s.innerHTML='<span>Sincronizzazione: '+esc(status==='account'?'dati salvati nel tuo account':status==='browser'?'solo su questo browser, nessuna sincronizzazione':status)+'</span><span>Versione 2026.12.15.5 · '+(status==='account'?'cloud':'locale')+'</span>'}
+function paintStat(){var s=document.getElementById('foot');if(s)s.innerHTML='<span>Sincronizzazione: '+esc(status==='account'?'dati salvati nel tuo account':status==='browser'?'solo su questo browser, nessuna sincronizzazione':status)+'</span><span>Versione 2026.12.15.6 · '+(status==='account'?'cloud':'locale')+'</span>'}
 var DEF={nome:'',lvl:'low',quadro:false,band:1,extra:'str',mode:'full'};
 function S(){return Object.assign({},DEF,mem.settings||{})}
 function saveS(p){var s=Object.assign({},S(),p);s.k='settings';put(s)}
